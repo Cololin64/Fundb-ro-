@@ -11,8 +11,18 @@ async function wechsel(art,tausch,x={}){if(RUHE_)return tausch();if(vorhangZu)re
  document.querySelectorAll('.vorhang').forEach(e=>e.remove());const[zu,auf,inhalt]=VORHANG[art],v=document.createElement('div');
  v.className=`vorhang ${art} ${x.klasse||''}`;v.style.setProperty('--x',(x.x??50)+'%');v.style.setProperty('--y',(x.y??50)+'%');v.innerHTML=inhalt;document.body.append(v);vorhangZu=v;x.ton?.();
  await kurz_(zu+(x.halt||0));vorhangZu=null;try{await tausch()}finally{v.classList.add('auf');x.tonAuf?.();setTimeout(()=>v.remove(),auf)}}
-// In den Bildschirm hinein und wieder heraus
-const inDenSchirm=async dann=>{const w=document.querySelector('.zuhause #welt');if(RUHE_||!w||w.classList.contains('hinein'))return RUHE_||!w?dann():0;w.classList.add('hinein');document.querySelector('#panel')?.classList.add('weg');await kurz_(720);dann()};
+// In den Bildschirm hinein: Im Zimmer geht der Monitor an, die Läden vom Logo fallen, und die Kamera fährt dabei hinein.
+// Das Logo liegt als eigenes Element darüber und wächst mit, dadurch bleibt es scharf und landet genau dort, wo es auf dem PC weitergeht.
+const BOOTBILD=text=>`<div class="logo">${['r','g','b','y'].map((k,i)=>`<i class="${k}" style="--i:${i}"></i>`).join('')}</div><b>Closed Dows</b><small>${text} …</small><div class="balken"><i></i></div>`;
+const GLAS={l:.748,t:.406,b:.077,h:.109}; // Mattscheibe im Zimmerbild
+async function inDenSchirm(dann,x={}){const w=document.querySelector('.zuhause #welt');if(RUHE_||!w)return dann();if(w.classList.contains('hinein'))return;w.classList.add('hinein');document.querySelector('#panel')?.classList.add('weg');
+ const R=w.getBoundingClientRect(),p=document.createElement('div');p.id='pc';p.style.visibility='hidden';p.innerHTML=`<div class="monitor"><div id="schirm">${x.erst?`<div id="boot" class="zwei_ steht">${BOOTBILD(x.text)}</div>`:''}</div><div class="kinn"></div></div>`;
+ document.querySelector('#haupt').append(p);const T=p.querySelector('#schirm').getBoundingClientRect(),l=p.querySelector('.logo')?.getBoundingClientRect();p.remove();
+ const gx=R.left+R.width*(GLAS.l+GLAS.b/2),gy=R.top+R.height*(GLAS.t+GLAS.h/2),gb=R.width*GLAS.b,gh=R.height*GLAS.h,s=Math.max(T.width/gb,T.height/gh)*1.02;
+ for(const[k,v]of[['--s',s],['--tx',T.left+T.width/2-gx+'px'],['--ty',T.top+T.height/2-gy+'px']])w.style.setProperty(k,v);
+ const m=document.createElement('div');m.className='matt '+(x.erst?'erst':'');m.innerHTML=x.erst?'':x.tapete?.()||'';w.append(m);x.ton?.roehre(true);
+ let e=null;if(l){e=document.createElement('div');e.className='anlauf';e.innerHTML=BOOTBILD('').split('<b>')[0];for(const[k,v]of[['left',l.left+'px'],['top',l.top+'px'],['--s0',gh*.52/l.height],['--x0',gx-l.left-l.width/2+'px'],['--y0',gy-l.top-l.height/2+'px']])k[0]=='-'?e.style.setProperty(k,v):e.style[k]=v;document.body.append(e);for(let i=0;i<4;i++)setTimeout(()=>e.isConnected&&x.ton?.klopf(.07),420+i*150)}
+ await kurz_(x.erst?1500:1000);dann();if(e){await kurz_(60);e.remove()}}
 const ausDemSchirm=()=>{const w=document.querySelector('.zuhause #welt');if(!w||RUHE_)return;w.classList.add('heraus');setTimeout(()=>w.classList.remove('heraus'),950)};
 // Titelkarte am Anfang jeder Schicht. bereit = Versprechen, dass alle Bilder geladen sind.
 const WETTERWORT={klar:'Sternklar',regen:'Es regnet',schnee:'Es schneit',nebel:'Nebel',gewitter:'Gewitter'};
@@ -48,7 +58,7 @@ function TAPETE(n,spuk){const t=Math.min(1,(n-1)/15),f=(a,b)=>mischen(a,b,t),zf=
  return`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`}
 
 /* ---------- Was beim Einschalten durchläuft ---------- */
-const BIOS=(n,spuk)=>['NACHTLICHT 17   BIOS 3.12','Speicher .......... 640 KB, reicht',`Fenster gezählt ... ${spuk&&n>=5?'4, davon 1 offen':'4, alle zu'}`,'Maus .............. da',spuk&&n>=7?'Benutzer .......... 1 davor, 1 dahinter':'Benutzer .......... 1',spuk&&n>=12?'Letzte Anmeldung .. 03:12, das waren Sie nicht':'Kaffee ............ fehlt','Closed Dows wird gestartet'];
+const BIOS=(n,spuk)=>['Speicher: 640 KB, reicht',spuk&&n>=5?'Fenster gezählt: 4, davon 1 offen':'Fenster gezählt: 4, alle zu','Maus: da',spuk&&n>=7?'Benutzer: 1 davor, 1 dahinter':'Benutzer: 1',spuk&&n>=12?'Letzte Anmeldung: 03:12. Das waren nicht Sie.':'Kaffee: fehlt'];
 const PAPIERKORB=[['gute_vorsaetze_final_FINAL2.doc','Seite 1: Früher ins Bett gehen. Die Datei endet hier.'],['diaet.xls','Montag: Salat. Dienstag: Pizza Paolo. Mittwoch bis Sonntag: siehe Dienstag.'],['fenster_oeffnen.exe','Closed Dows hat dieses Programm blockiert. Es ist besser so.']];
 const PAPIERKORB_SPUK=['foto_von_dir_schlafend_01 bis _214','214 Dateien. Eine für jede Nacht, die Sie hier wohnen.'];
 
@@ -63,3 +73,6 @@ const WARENBILD={
  riegel:r(10,38,80,24,'#a7adba',6)+r(18,44,52,12,'#e9ecf2',5)+c(64,40,7,'#ffc93c')+r(76,28,12,44,'#7f8696',3)+c(22,34,3,'#2b1d3a')+c(22,66,3,'#2b1d3a'),
  notizbuch:r(20,12,60,78,'#8c3f4e',5)+r(30,12,50,78,'#a94f5f',4)+r(42,28,28,16,'#fff6de',2)+p('M26 22H16M26 38H16M26 54H16M26 70H16','none','stroke-width="4"')+p('M62 12V34L67 28 72 34V12','#ffc93c'),
  licht:p('M30 16H70L84 48H16Z','#5f9e6e')+c(50,50,7,'#ffe38a')+p('M50 48V78','none','stroke-width="6"')+p('M30 88Q30 78 50 78T70 88Z','#c9963c')};
+
+// Heinz schwimmt
+const HEINZGLAS=`<svg viewBox="0 0 100 100" aria-hidden="true" stroke="#2b1d3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M24 14Q6 34 10 56 16 90 50 90T90 56Q94 34 76 14Z" fill="#d6eff6" fill-opacity=".55"/><path d="M12 38Q32 33 50 38T88 38Q96 88 50 88T12 38Z" fill="#7cc6de" fill-opacity=".72" stroke="none"/><path d="M17 74Q50 66 83 74 74 88 50 88T17 74Z" fill="#e8d09a" stroke="none"/><path d="M58 75V56H63V61H67V56H72V61H76V75Z" fill="#b7a0c9" stroke-width="2.2"/><path d="M30 76Q26 64 31 58T29 46" fill="none" stroke="#3f9b5c" stroke-width="4"/><g class="heinz"><path d="M-12 0Q0-10 13 0 0 11-12 0ZM-11 0L-22-7V8Z" fill="#ff8b3d" stroke-width="2.4"/><circle cx="6" cy="-1.500" r="1.700" fill="#2b1d3a" stroke="none"/></g><path d="M24 14H76" fill="none" stroke-width="4.500"/><path d="M20 30Q16 44 20 56" fill="none" stroke="#fff" stroke-width="3.500" opacity=".8"/></svg>`;
