@@ -218,7 +218,7 @@ async function unsichtbar(){const L=lauf,U=UNSICHTBAR,d=wuerfel(['schirm','boers
 async function zweiGleiche(){const L=lauf,w=mische(S.tote.filter(w=>!S.erloest.includes(w)&&!S.verbrannt.includes(w)&&FERTIG.has(w+'_steht')&&!N.cases.some(f=>f.wer==w)))[0];if(!w)return;
  const d=wuerfel(['schirm','boerse','bund']),n=PERSONEN[w].name,gl=chance(.5),std=11+Math.floor(Math.random()*8),W={n,ein:formen(d).den.replace(/^den /,'ein ').replace(/^die /,'eine ').replace(/^das /,'ein '),o:wuerfel(ORTE),t:wuerfel(TAGE),s:std,f:falscheStunde(std)},hz=PERSONEN[w].stimme,typ=links=>links==gl?'g':'m';
  await sag('Sie',satz(ZWEI.an,W),170);if(L!=lauf)return;$('#blase').hidden=true;MUSIK.grusel(.6,4);$('#kunde').insertAdjacentHTML('afterend',`<div class="teil echt zweiter" id="zweiter"><i><span class="figur">${figurBauen(w,'')}</span></i></div>`);
- const z=$('#zweiter'),zeig=(q='steht')=>z.querySelectorAll('img').forEach(i=>i.classList.toggle('an',i.dataset.k?i.dataset.k==(q=='seltsam'?'seltsam':'steht'):q!='seltsam'&&i.dataset.h==(kann(w,q)?q:'steht')));z.style.setProperty('--gross',GROSS_[w]||1);zeig();$('#buehne').classList.add('zu_zweit');$('#welt').classList.add('zu_zweit');N.stumm=true;setTimeout(()=>z.classList.add('da'),80);await rein(w);N.stumm=false;if(L!=lauf)return;
+ const z=$('#zweiter'),zeig=(q='steht')=>z.querySelectorAll('img').forEach(i=>i.classList.toggle('an',i.dataset.k?i.dataset.k==(q=='seltsam'?'seltsam':'steht'):q!='seltsam'&&i.dataset.h==(kann(w,q)?q:'steht')));z.style.setProperty('--gross',groesse(w));zeig();$('#buehne').classList.add('zu_zweit');$('#welt').classList.add('zu_zweit');N.stumm=true;setTimeout(()=>z.classList.add('da'),80);await rein(w);N.stumm=false;if(L!=lauf)return;
  const spr=async(links,t,wt='…')=>{if(links){await sag(n+' (links)',t,hz,wt)}else{zeig('redet');N.koerper='';await sag(n+' (rechts)',t,hz*(typ(false)=='m'?.93:1),wt);zeig()}},auf=()=>{z.remove();$('#buehne')?.classList.remove('zu_zweit');$('#welt')?.classList.remove('zu_zweit')};
  await spr(true,ZWEI.beide[0]);if(L!=lauf)return;await spr(false,ZWEI.beide[1]);if(L!=lauf)return;
  const offen=[...ZWEI.fragen];let r=3;for(;;){const O=[...(r?offen.map(f=>f[0]):[]),'Dem linken geben','Dem rechten geben','Keinem von beiden'],i=await wahl(O,satz(ZWEI.zettel,W)+(r?` Noch ${r} ${r==1?'Frage':'Fragen'}.`:''));if(L!=lauf)return;
@@ -649,8 +649,11 @@ function figurBauen(w,o){const h=(HALS[w]||.25)*100,F=KOPFFORM[w],im=(q,rolle,cl
 // Wie weit sich jemand vorbeugt, damit die Hände auf dem Tresen liegen (Unterkante der Hände im Bild, 0 bis 768).
 // Nicht jeder macht es sich am Tresen bequem. Pfeiffer hat es eilig, Ida traut sich nicht.
 const LEHNTGERN={harms:.4,nico:.33,niklas:.33,yildiz:.25,metzger:.3,albrecht:.12};
-const HANDUNTEN={nico:614,niklas:609,yildiz:617,albrecht:637,pfeiffer:661,harms:707,ida:718,metzger:647,spiegel:652},GROSS_={kern:.88,ida:.94,harms:.98,kowalski:.95,nguyen:.93,anselm:.95,lauenstein:.95,rosalba:.94,fridolin:.97,haeberle:.92,huber:.96,mira:.94,kevin:.96};
-const lehnt=w=>HANDUNTEN[w]?((81.2-(86-(1-HANDUNTEN[w]/768)*(GROSS_[w]||1)*74.25))/74.25*100):0;
+const HANDUNTEN={nico:614,niklas:609,yildiz:617,albrecht:637,pfeiffer:661,harms:707,ida:718,metzger:647,spiegel:652},GROSS_={chefin:.87,blum:.96,nico:.96,yildiz:.97,albrecht:.92,paolo:.95,kern:.88,ida:.94,harms:.98,kowalski:.95,nguyen:.93,anselm:.95,lauenstein:.95,rosalba:.94,fridolin:.97,haeberle:.92,huber:.96,mira:.94,kevin:.96};
+// Auf breiten Bildschirmen ist oben weniger Platz. Dann werden alle im gleichen Verhältnis kleiner, damit kein Kopf abgeschnitten wird.
+const eng=()=>{const e=$('#welt');if(!e||!e.offsetHeight)return 1;const h=e.offsetHeight;return Math.max(.6,Math.min(1,(.86*h+e.offsetTop-8)/(.728*h)))},groesse=w=>+((GROSS_[w]||1)*eng()).toFixed(3);
+addEventListener('resize',()=>{if(N&&N.fig&&$('#kunde'))figur()});
+const lehnt=w=>HANDUNTEN[w]?((81.2-(86-(1-HANDUNTEN[w]/768)*groesse(w)*74.25))/74.25*100):0;
 function figur(){if(!N||!N.fig)return;const w=N.fig,e=echt(w),m=N.miene||'',ohne=e?ohneWas(w):'',wo=w+'|'+ohne;
  let k=N.leer?'leer':N.geht?'laeuft':N.seltsam?'seltsam':N.koerper||'steht';if(e&&!kannK(w,k,ohne))k='steht';
  let h=GANZ.includes(k)?'':N.mund?(m=='froh'?'froh':(m||'steht')+'_auf'):m=='froh'&&N.spricht?'steht':m||'steht';if(h&&e&&!kann(w,h))h=N.mund&&kann(w,'redet')?'redet':'steht';
@@ -659,8 +662,8 @@ function figur(){if(!N||!N.fig)return;const w=N.fig,e=echt(w),m=N.miene||'',ohne
   if(e){if(i.dataset.w!=wo){i.dataset.w=wo;i.dataset.n='';i.innerHTML=`<span class="figur">${figurBauen(w,ohne)}</span>`}
    for(const x of i.querySelectorAll('img'))x.classList.toggle('an',x.dataset.k?x.dataset.k==k:x.dataset.h==h)}
   else if(i.dataset.n!=n){i.dataset.n=n;i.dataset.w='';i.innerHTML=`<span class="figur">${bild(n)}</span>`}}
- const ku=$('#kunde'),ha=$('#haende'),st=e&&k=='stuetzt'&&HANDUNTEN[w];ku?.style.setProperty('--gross',GROSS_[w]||1);ku?.style.setProperty('--lehn',(st?lehnt(w):0)+'%');
- if(ha){ha.style.setProperty('--gross',GROSS_[w]||1);ha.style.setProperty('--lehn',(st?lehnt(w):0)+'%');ha.classList.toggle('an',!!st);if(st&&ha.dataset.w!=w){ha.dataset.w=w;ha.firstChild.innerHTML=`<span class="figur"><img class="an" src="${datei(`${w}_haende`)}" alt="" draggable="false"></span>`}}}
+ const ku=$('#kunde'),ha=$('#haende'),st=e&&k=='stuetzt'&&HANDUNTEN[w];ku?.style.setProperty('--gross',groesse(w));ku?.style.setProperty('--lehn',(st?lehnt(w):0)+'%');
+ if(ha){ha.style.setProperty('--gross',groesse(w));ha.style.setProperty('--lehn',(st?lehnt(w):0)+'%');ha.classList.toggle('an',!!st);if(st&&ha.dataset.w!=w){ha.dataset.w=w;ha.firstChild.innerHTML=`<span class="figur"><img class="an" src="${datei(`${w}_haende`)}" alt="" draggable="false"></span>`}}}
 // Im Dunkeln zieht manchmal jemand ein Gesicht, wenn die Taschenlampe woanders ist. Nur wer etwas zu verbergen hat. Der Lichtkegel macht sofort Schluss damit.
 function imLicht(){const g=$('#kunde'),b=$('#buehne')?.getBoundingClientRect(),q=g?.getBoundingClientRect();if(!b||!q||!q.width)return true;const x=parseFloat($('#buehne').style.getPropertyValue('--x')||56)/100*b.width,y=parseFloat($('#buehne').style.getPropertyValue('--y')||42)/100*b.height,cx=q.left-b.left+q.width/2,cy=q.top-b.top+q.height*.2;return Math.hypot(x-cx,y-cy)<b.width*.24}
 function fratzeWeg(){if(!N?.fratze)return;N.fratze=0;$('#nacht')?.classList.remove('ahnung');N.seltsam=false;if(N.fmiene!=null){N.miene=N.fmiene;N.fmiene=null}figur()}

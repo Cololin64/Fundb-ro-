@@ -11,6 +11,9 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 #buehne.zuhause::before{background-image:url(sprites/zimmer.webp)}#buehne.zuhause.tag::before{background-image:url(sprites/zimmer_tag.webp)}
 #welt{width:var(--ww);height:calc(var(--ww)/1.5);aspect-ratio:auto;top:auto;left:var(--wl);bottom:var(--wb);translate:none}
 .zuhause #welt,.titelbild #welt{--ww:min(max(100cqw,150cqh),208cqh);left:calc((100cqw - var(--ww))*.5);bottom:calc((100cqh - var(--ww)/1.5)*.5)}.titelbild #welt{bottom:calc((100cqh - var(--ww)/1.5)*.62)}
+/* Breite Fenster: weniger unten zeigen, dafür mehr Kopffreiheit. Ab sehr breit bleibt links und rechts ein unscharfer Rand. */
+@media(min-aspect-ratio:17/10){:root{--wb:calc((var(--bh) - var(--ww)/1.5)*.42)}}
+@media(min-aspect-ratio:22/10){:root{--ww:220cqh;--wl:calc((100cqw - var(--ww))*.5)}}
 /* Kopfzeile */
 #kopf{position:absolute;z-index:120;top:0;right:0;left:0;height:var(--kopf);padding:var(--st) 14px 0;pointer-events:none;gap:10px}
 #kopf>*{pointer-events:auto}#kopf span{border-width:2px;padding:4px 14px;font-size:16px;line-height:26px;white-space:nowrap}#kopf button{border-width:2px;box-shadow:none;min-height:40px;border-radius:99px;padding:4px 18px;font-size:15px}
