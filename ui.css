@@ -1,0 +1,165 @@
+/* Oberfläche: Das Spiel füllt den ganzen Bildschirm. Kein Seitenmenü: Alles, was man tun kann, liegt unten auf dem Tresen. Nichts wächst, schrumpft oder springt. */
+:root{--st:env(safe-area-inset-top,0px);--kopf:calc(58px + var(--st));--u:max(12px,env(safe-area-inset-bottom));--dock:74px;--bh:100cqh;
+ --ww:min(max(100cqw,calc(var(--bh)*1.5)),max(calc(var(--bh)*1.85),136cqw));--wl:calc((100cqw - var(--ww))*.16);--wb:calc((var(--bh) - var(--ww)/1.5)*.31)}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea,.fen .text,.blatt{-webkit-user-select:text;user-select:text}
+#spiel{position:fixed;inset:0;max-width:none;min-height:0;display:block;padding:0}
+#haupt{position:absolute;inset:0;display:block}
+#buehne{position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto!important;border:0;border-radius:0;container-type:size;background:#14251f}
+/* Die Szene deckt die Fläche. Wo sie nicht reicht, liegt sie unscharf dahinter. */
+#buehne::before{content:"";position:absolute;inset:-30px;background:url(sprites/buero.webp) center/cover;filter:blur(16px) brightness(.5)}
+#buehne.zuhause::before{background-image:url(sprites/zimmer.webp)}#buehne.zuhause.tag::before{background-image:url(sprites/zimmer_tag.webp)}
+#welt{width:var(--ww);height:calc(var(--ww)/1.5);aspect-ratio:auto;top:auto;left:var(--wl);bottom:var(--wb);translate:none}
+.zuhause #welt,.titelbild #welt{--ww:min(max(100cqw,150cqh),208cqh);left:calc((100cqw - var(--ww))*.5);bottom:calc((100cqh - var(--ww)/1.5)*.5)}.titelbild #welt{bottom:calc((100cqh - var(--ww)/1.5)*.62)}
+/* Kopfzeile */
+#kopf{position:absolute;z-index:120;top:0;right:0;left:0;height:var(--kopf);padding:var(--st) 14px 0;pointer-events:none;gap:10px}
+#kopf>*{pointer-events:auto}#kopf span{border-width:2px;padding:4px 14px;font-size:16px;line-height:26px;white-space:nowrap}#kopf button{border-width:2px;box-shadow:none;min-height:40px;border-radius:99px;padding:4px 18px;font-size:15px}
+#spiel:has(.titelbild) #wo,#spiel:has(.endkarte) #kopf{display:none}#spiel:has(.titelbild) #kopf{justify-content:flex-end}
+/* Tresen: unten die Knöpfe, darüber die Fragezettel */
+#haupt.zwei{display:block}
+.zwei #buehne{--x:56%;--y:42%}#holz{display:none}
+.zwei #panel{position:absolute;inset:0;z-index:40;container-type:size;background:none;border:0;border-radius:0;padding:0;display:block;pointer-events:none}
+.zwei #panel>*{pointer-events:auto}
+.zwei #panel>p:not(#tipp){position:absolute;left:50%;bottom:calc(var(--u) + 14px);translate:-50% 0;margin:0;width:max-content;max-width:90%;background:rgba(43,29,58,.82);color:#fff6de;border-radius:99px;padding:8px 22px;font-weight:700;font-size:17px;pointer-events:none}
+#panel button{border-width:2.5px;box-shadow:0 3px 0 var(--ink)}#panel button:active{transform:translateY(3px);box-shadow:none}
+.p-dock{position:absolute;left:14px;right:14px;bottom:var(--u);height:var(--dock);display:flex;justify-content:space-between;align-items:end;gap:14px}
+.p-dock>div{display:flex;gap:10px;align-items:end}.zwei .ende{grid-template-columns:none}
+#panel .taste{display:flex;align-items:center;gap:9px;height:62px;padding:4px 15px 4px 9px;font-size:17px;line-height:1.08;text-align:left;background:var(--papier);border-radius:15px;white-space:nowrap}
+.taste i{flex:none;width:44px;height:44px;transition:transform .15s}.taste span{display:block}.taste small{display:block;font:600 13px/1.2 Nunito,sans-serif;max-width:17ch;overflow:hidden;text-overflow:ellipsis}
+@media(hover:hover){.taste:not(:disabled):hover i{transform:translateY(-3px) rotate(-3deg)}}
+#panel .taste.an{background:#ffe08a}#panel .taste.nein{background:#ff9d92}#panel .taste.ja{background:#8fdc9f}#panel .taste.ja:disabled{background:#d9dccb;opacity:.75}#panel #b-tot{width:auto;background:#3a2a4e;color:#fff}
+/* Der Notizblock liegt einfach da, ohne Knopfrand */
+#panel .taste.frei{background:none;border:0;box-shadow:none;padding:0;height:auto;width:84px;position:relative;display:block}#panel .taste.frei i{display:block;width:84px;height:86px;rotate:-5deg;filter:drop-shadow(0 3px 0 rgba(20,10,26,.35))}#panel .taste.frei span{position:absolute;left:50%;bottom:-3px;translate:-50% 0;background:var(--papier);border:2px solid var(--ink);border-radius:8px;padding:1px 8px;font-size:13px}#panel .taste.frei.an i{rotate:0deg;translate:0 -6px}
+.taste .pips{display:flex;gap:4px;margin-top:5px;max-width:none}.pips u{width:9px;height:9px;border-radius:50%;background:#e2483d;border:1.5px solid var(--ink)}.pips .weg{background:none;opacity:.45}
+.taste.neues::after{content:"neu";position:absolute;right:-6px;top:-10px;background:var(--rot);color:#fff;border:2px solid var(--ink);border-radius:99px;font-size:13px;padding:1px 8px}#panel .taste{position:relative}
+/* Fragezettel */
+.p-fragen{position:absolute;left:30%;right:14px;bottom:calc(var(--u) + var(--dock) + 10px);max-height:min(236px,42cqh);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:3px 3px 5px}
+.beitruhe .p-fragen{left:14px;right:44%}
+#panel .fragen{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:9px;align-items:stretch}
+#panel .fragen button{min-height:56px;font-size:16px;line-height:1.16;padding:6px 26px 6px 12px!important;grid-column:auto;position:relative;background:#fffaf0;border-radius:5px;text-align:left;hyphens:auto}
+#panel .fragen button:nth-child(3n+1){rotate:-.7deg}#panel .fragen button:nth-child(4n+3){rotate:.6deg}#panel .fragen .neu{background:#cdeee8}
+#panel .fragen .ab{background:#d8cba9;color:#6b5a55;border-color:#83736e;box-shadow:none;padding-right:28px}.fragen .ab::after{content:"";position:absolute;right:11px;top:50%;width:6px;height:12px;border:solid #3f8f57;border-width:0 3px 3px 0;rotate:42deg;translate:0 -65%}
+.p-fragen[hidden]{display:none}
+/* Was gesucht wird, und was gerade auffällt */
+.zwei .p-gesucht{position:fixed;z-index:121;right:132px;top:calc(8px + var(--st));height:42px;display:flex;align-items:center;gap:8px;background:#fffaf0;border:2.5px solid var(--ink);border-radius:5px;padding:0 15px;rotate:-.8deg;box-shadow:0 3px 0 rgba(20,10,26,.35);white-space:nowrap;max-width:40vw}
+.p-gesucht span{font-size:14px;font-weight:700;opacity:.8}.p-gesucht strong{font:800 19px/1 Grandstander,sans-serif}
+#panel #tipp{position:absolute;left:14px;top:calc(var(--kopf) + 2px);width:max-content;max-width:min(30.5%,440px);margin:0;background:#ffe08a;border:2.5px solid var(--ink);border-radius:10px;padding:7px 13px 8px;font-weight:700;font-size:15.5px;line-height:1.26;box-shadow:0 3px 0 rgba(20,10,26,.35);z-index:3}
+/* Antworten liegen immer unten in der Mitte, der Text darüber */
+.zwei #panel.wahl{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:12px;padding:0 14px calc(var(--u) + 6px)}
+.p-text:empty{display:none}.p-text{flex:0 1 auto;min-height:0;overflow:auto;max-width:720px}.p-text p{margin:0;background:#fffaf0;border:2.5px solid var(--ink);border-radius:8px;padding:11px 17px;font-weight:700;font-size:17px;line-height:1.35;box-shadow:0 3px 0 rgba(20,10,26,.35)}
+#panel.wahl .liste{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:1060px;max-height:58cqh;overflow:auto;padding:2px 3px 5px}#panel.wahl .liste button{min-height:58px;font-size:18px;max-width:440px;padding:8px 20px;background:var(--papier);text-align:center;margin:0}#panel.wahl .liste button:only-child{min-width:230px;background:var(--gelb)}
+#panel.wahl .liste .geben{background:#8fdc9f}#panel.wahl .liste .behalten{background:#ff9d92}
+/* Was sofort passieren muss, sitzt genau da, wo es passiert */
+#panel .alarm{position:absolute;z-index:5;left:max(8px,calc(var(--wl) + var(--ww)*.182));bottom:calc(var(--wb) + var(--ww)/1.5*.47 - 34px);translate:-50% 0;min-height:56px;font-size:20px;padding:8px 24px;border-width:3px;white-space:nowrap;box-shadow:0 4px 0 var(--ink)}
+#panel #b-deckel{left:calc(var(--wl) + var(--ww)*.165);bottom:calc(var(--wb) + var(--ww)/1.5*.27)}.alarm small{display:block;font:700 13px Nunito,sans-serif}
+/* Szene: Die Sprechblase hängt rechts neben der Person, das Fenster links bleibt immer frei. */
+#blase,.nah #blase,#buehne.gastda:not(.nah) #blase{left:auto;right:16px;top:calc(var(--kopf) + 2px);width:min(33%,520px);font-size:18.5px;line-height:1.28;min-height:62px;box-shadow:0 3px 0 rgba(20,10,26,.35);cursor:pointer}
+#blase i{visibility:hidden;font-style:normal}
+/* Truhe und Fundstück liegen rechts. Der Kunde tritt zur Seite, das Fenster bleibt im Blick. */
+#kunde,#haende{transition:transform 1.3s linear,translate .35s ease-out}
+.zwei #nah,#buch{left:57%;right:16px;top:calc(var(--kopf) + 128px);bottom:calc(var(--u) + var(--dock) + 12px)}
+.zwei #nah{inset-block:calc(var(--kopf) + 128px) calc(var(--u) + var(--dock) + 12px);display:block;background:#24523f;border:4px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 8px 0 rgba(20,10,26,.4)}
+.zwei #nah[hidden]{display:none}.zwei #nah::before{display:none}#nah .rechts{position:absolute!important;inset:0;border:0!important}
+@media(min-aspect-ratio:1/1){.nah #kunde,.nah #haende{translate:-33% 0}}
+#fund{display:flex;flex-direction:column;gap:5px;align-items:flex-start}#objekt #b-woher{position:static;flex:none;background:#cdeee8;min-height:40px;padding:4px 12px;font-size:15px;pointer-events:auto}
+#kiste #b-truhezu{position:absolute;right:2%;top:2%;width:auto!important;aspect-ratio:auto!important;background:#fffaf0;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);padding:6px 14px;min-height:42px;font-size:15px;border-radius:12px;z-index:4}#kiste #b-truhezu:hover{scale:1}
+.schild,#fund{font-size:16px}#objekt button,#innen>button,#dose #b-zurueck{font-size:16px;padding:8px 18px}
+#b-dose{left:72%}
+/* Notizblock: selbst gezeichnet, mit Ringen oben */
+#buch{position:absolute;z-index:45;display:flex;flex-direction:column;place-items:stretch;padding:0;background:#fffaf0;border:4px solid var(--ink);border-radius:8px 8px 14px 14px;box-shadow:0 0 0 5px #e2b04a,0 0 0 8px var(--ink),0 14px 0 4px rgba(20,10,26,.35);rotate:-.5deg}
+.ringe{position:absolute;left:4%;right:4%;top:-22px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}.ringe i{width:11px;height:32px;border:3px solid var(--ink);border-radius:9px;background:linear-gradient(90deg,#f4f4f8,#9ea3b2)}
+.lasche{flex:none;display:flex;gap:6px;padding:17px 10px 7px 14px;border-bottom:2.5px solid #d98a86}#buch .lasche button{min-height:40px;padding:3px 14px;font-size:16px;background:#f1e6c8;border-width:2px;box-shadow:none}#buch .lasche [aria-pressed=true]{background:#ffe08a}#buch #b-buchzu{position:static;float:none;margin-left:auto;width:46px;padding:0;font-size:24px;background:#ff9d92}
+.blatt{flex:1;min-height:0;overflow:auto;padding:8px 18px 14px;font-size:16px;line-height:28px;background:repeating-linear-gradient(transparent 0 27px,#cfe0e6 27px 28px) local;scrollbar-width:thin}.blatt .notiz{border:0;padding:0 0 28px;font-size:16px;font-weight:700}.blatt .notiz b{font-size:15px;opacity:1;color:#8c4a2f}.blatt ul{margin:0;padding-left:20px}.blatt h3{margin:0;line-height:28px}.blatt p{margin:0}.blatt .fundnotiz{display:flex;gap:10px}.blatt .karte{line-height:1.35;background:#fffaf0}
+/* Zimmer: der Gedanke steht als Untertitel im Bild */
+#panel.denkt{position:absolute;left:50%;bottom:calc(var(--u) + 10px);translate:-50% 0;width:max-content;max-width:min(680px,calc(100% - 24px));border-width:3px;border-radius:14px;padding:11px 20px;pointer-events:none;z-index:10}
+#gedanke{margin:0;font-weight:700;font-size:18px;text-align:center}
+/* Titel und Enden */
+#titel{padding:calc(3vh + 6px) 4% 5vh;pointer-events:none}#titel>*{pointer-events:auto}.titelbild #titel h1{font-size:clamp(34px,min(6.3vw,14vh),112px);margin-left:0}
+#titel button{font-size:21px;min-height:58px;padding:10px 26px}
+#extras{position:absolute;right:16px;bottom:16px;z-index:30;display:flex;gap:8px;align-items:flex-end}
+#extras details{border:2px solid var(--ink)!important;border-radius:12px;padding:6px 14px!important;background:var(--papier);max-width:min(400px,calc(100vw - 32px));font-size:15px}#extras summary{min-height:30px;line-height:30px}#extras details[open]{max-height:70vh;overflow:auto}#extras .icons button{min-height:42px;padding:6px 10px;font-size:15px}
+#haupt:has(.endkarte){overflow:auto;display:grid;padding:16px}.endkarte{margin:auto!important}
+@media(max-width:1180px) and (min-aspect-ratio:1/1){.p-gesucht span{display:none}#panel .taste{padding:4px 11px 4px 6px;gap:6px;font-size:15px}.taste i{width:36px;height:36px}.p-dock,.p-dock>div{gap:7px}#panel .taste.frei{width:74px}#panel .taste.frei i{width:74px;height:76px}#blase,.nah #blase,#buehne.gastda:not(.nah) #blase{font-size:17px}}
+/* Niedrige Fenster und Handy quer */
+@media(max-height:560px){:root{--kopf:calc(42px + var(--st));--dock:50px;--u:max(6px,env(safe-area-inset-bottom))}
+ #panel .taste{height:46px;min-height:0;font-size:13px;padding:2px 9px 2px 5px;gap:5px;white-space:normal}.taste i{width:29px;height:29px}.taste small{font-size:11px;white-space:nowrap}#panel .taste.frei{width:54px}#panel .taste.frei i{width:52px;height:54px}#panel .taste.frei span{font-size:11px;padding:0 5px}.pips u{width:7px;height:7px}.taste .pips{gap:3px;margin-top:2px}
+ .p-dock{left:8px;right:8px}#panel .fragen button{min-height:40px;font-size:13.5px;padding:3px 9px}#panel .fragen{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.p-fragen{right:8px;max-height:46cqh}
+ #blase,.nah #blase,#buehne.gastda:not(.nah) #blase{font-size:14px;min-height:0;padding:4px 10px 6px;top:var(--kopf)}.zwei #blase{width:36%!important;right:8px!important}
+ .zwei .p-gesucht{right:96px;top:calc(4px + var(--st));height:33px;padding:0 9px}.p-gesucht span{display:none}.p-gesucht strong{font-size:15px}#panel #tipp{top:var(--kopf);left:8px;font-size:13px;padding:4px 9px}
+ .zwei #nah,#buch{left:52%;top:calc(var(--kopf) + 50px);bottom:calc(var(--u) + var(--dock) + 5px);right:8px}.zwei #nah{border-width:3px;border-radius:12px}.beitruhe .p-fragen{left:8px}
+ #panel .alarm{min-height:44px;font-size:16px;padding:4px 14px}#panel.wahl .liste button{min-height:46px;font-size:15px;padding:5px 14px}.p-text p{font-size:14px;padding:6px 12px}
+ .lasche{padding:12px 8px 4px}#buch .lasche button{min-height:32px;font-size:14px}.blatt{font-size:14px;line-height:22px;background:none}.blatt .notiz{padding-bottom:10px;font-size:14px}
+ #kopf span{font-size:14px;padding:2px 10px}#kopf button{min-height:34px}.schild,#fund{font-size:13px}#objekt button,#innen>button,#dose #b-zurueck,#kiste #b-truhezu{font-size:13px;padding:3px 10px;min-height:36px}#titel button{min-height:46px;font-size:17px}}
+/* Hochformat: Oben die Szene, davor der Tresen von vorn. Truhe und Notizblock liegen auf dem Tresen, die Szene bleibt frei. */
+@media(max-aspect-ratio:1/1){
+ :root{--kopf:calc(46px + var(--st));--hs:clamp(230px,42dvh,108vw);--dock:112px;--u:max(10px,env(safe-area-inset-bottom))}
+ #kopf{padding:var(--st) 10px 0}#kopf span{font-size:15px;padding:2px 12px}#kopf button{min-height:36px;font-size:14px}
+ .zwei{--bh:var(--hs)}.zwei #buehne,.zwei #panel{inset:var(--kopf) 0 0}
+ .zwei #buehne{--x:68%;--y:20%;--ww:min(max(100cqw,calc(var(--bh)*1.5)),max(calc(var(--bh)*1.85),136cqw))}
+ .zwei #welt{--wl:calc((100cqw - var(--ww))*.27);left:var(--wl);bottom:auto;top:calc((var(--bh) - var(--ww)/1.5)*.7)}
+ #holz{display:block;position:absolute;inset:var(--hs) 0 0;z-index:9;border-top:4px solid var(--ink);background:linear-gradient(rgba(20,8,10,.5),transparent 26px),repeating-linear-gradient(90deg,transparent 0 calc(25% - 3px),rgba(43,20,16,.55) calc(25% - 3px) 25%),linear-gradient(#8a4f31,#5f3423)}
+ .zwei .p-gesucht{position:absolute;z-index:1;right:8px;top:8px;height:34px;padding:0 10px;max-width:56%}.p-gesucht span{font-size:12.5px}.p-gesucht strong{font-size:16px}
+ #panel #tipp{left:8px;top:48px;max-width:min(300px,62%);font-size:13.5px;line-height:1.22;padding:5px 10px 6px;border-width:2px}
+ .p-fragen,.beitruhe .p-fragen{left:8px;right:8px;top:calc(var(--hs) + 9px);bottom:calc(var(--u) + var(--dock) + 6px);max-height:none}.beitruhe .p-fragen{background:rgba(63,33,22,.86)}
+ #panel .fragen{grid-template-columns:1fr 1fr;gap:7px}#panel .fragen button{min-height:46px;font-size:14px;padding:4px 9px}
+ .p-dock{left:8px;right:8px;flex-direction:column;align-items:stretch;gap:8px}.p-dock>div{gap:7px;align-items:stretch}.p-dock .mittel,.p-dock .ende{height:52px}
+ #panel .taste{height:52px;min-height:0;flex:1 1 0;justify-content:center;font-size:14px;padding:2px 5px;gap:5px;white-space:normal;line-height:1.05}.taste i{width:32px;height:32px}.taste small{font-size:11.5px;max-width:12ch;white-space:nowrap}
+ #panel .taste.frei{flex:0 0 70px;height:52px}#panel .taste.frei i{width:60px;height:62px;margin:-9px auto 0}#panel .taste.frei span{font-size:12px}
+ .ende #b-ja{flex:1.45 1 0!important}.ende.vier .taste{flex-direction:column;gap:0;font-size:12.5px!important}.ende.vier .taste i{width:20px;height:20px}.ende.vier .taste span{text-align:center}.ende.vier small{margin:auto}
+ #panel .alarm{--wl:calc((100cqw - var(--ww))*.27);left:max(76px,calc(var(--wl) + var(--ww)*.182));bottom:auto;top:calc(var(--hs)*.5);font-size:16px;min-height:50px;padding:5px 14px}#panel #b-deckel{left:max(90px,calc(var(--wl) + var(--ww)*.2));bottom:auto;top:calc(var(--hs)*.66)}
+ .zwei #panel.wahl{top:calc(var(--kopf) + var(--hs));padding:12px 12px var(--u);justify-content:flex-end}#panel.wahl .p-text{flex:1 0 auto;display:flex}#panel.wahl .p-text p{margin:auto;font-size:16px}#panel.wahl .liste{display:grid;width:100%;gap:8px;max-height:none;flex:0 1 auto;min-height:0}#panel.wahl .liste button{max-width:none;min-height:48px;font-size:16px}#panel.wahl .liste:has(>:nth-child(6)){grid-template-columns:1fr 1fr}#panel.wahl .liste:has(>:nth-child(6))>:last-child:nth-child(odd){grid-column:1/-1}
+ .zwei #panel>p:not(#tipp){bottom:auto;top:calc(var(--hs) + 40px)}
+ /* Sprechtext wie im Bilderroman: unten über dem Tresen, Fenster und Gesicht bleiben frei. */
+ #blase,.nah #blase,#buehne.gastda:not(.nah) #blase{left:8px!important;right:8px!important;width:auto!important;max-width:none;top:auto;bottom:calc(100% - var(--hs) + 6px);font-size:15.5px;line-height:1.27;padding:5px 12px 7px;min-height:0}
+ .zwei #nah{left:8px;right:8px;top:calc(var(--hs) + 9px);bottom:calc(var(--u) + var(--dock) + 8px);border-width:3px;border-radius:12px;box-shadow:none}
+ #buch{left:12px;right:12px;top:calc(var(--kopf) + var(--hs) + 24px);bottom:calc(var(--u) + var(--dock) + 14px)}#buch .lasche{padding:14px 8px 5px 10px}#buch .lasche button{min-height:36px;font-size:15px;padding:2px 11px}.blatt{font-size:15px;padding:6px 14px 10px}
+ #sache{width:min(88cqw,84cqh)}.schild,#fund{font-size:13px}#objekt button,#innen>button,#dose #b-zurueck,#kiste #b-truhezu{font-size:14px;padding:5px 12px}#fund{right:39%}#objekt #b-woher{font-size:13px;min-height:36px;padding:2px 8px}
+ .zuhause #welt{--ww:max(100cqw,min(108cqw,150cqh));bottom:auto;top:calc((100cqh - var(--ww)/1.5)*.46)}
+ .titelbild #welt{--ww:max(100cqw,150cqh);left:calc(50cqw - var(--ww)*.555);bottom:0}
+ .titelbild #titel{justify-items:center;align-content:end;gap:18px;padding:70px 4% 92px}.titelbild #titel h1{justify-self:center;text-align:center;font-size:clamp(38px,12.5vw,84px)}
+ #extras{left:0;right:0;justify-content:center;bottom:calc(var(--u) + 4px)}
+ #panel.denkt{bottom:calc(50% - 33vw - 110px);width:calc(100% - 28px)}#gedanke{font-size:16.5px}
+}
+@media(max-aspect-ratio:1/1) and (min-width:700px){#panel .fragen{grid-template-columns:repeat(3,1fr)}#panel .fragen button,.p-text p{font-size:17px}#panel #tipp{font-size:16px}#blase,.nah #blase,#buehne.gastda:not(.nah) #blase{font-size:19px}#panel .taste{font-size:17px}}
+
+/* Anomalien */
+#wandbild{left:45.3%;top:20%;width:6.4%;aspect-ratio:1;z-index:2;background:none;border:0;box-shadow:none;padding:0;min-height:0;rotate:1.5deg}
+#regalloch button{background:none;border:0;box-shadow:none;border-radius:0;padding:0;min-height:0;z-index:1}#regalloch img{object-fit:fill}
+#b-regal img{padding:12%}
+#lampe.kopf{transform:scaleY(-1)}
+.schattenrest{position:absolute;left:41%;width:33%;aspect-ratio:2/3;bottom:14%;z-index:4;filter:brightness(0) blur(5px);opacity:.62;transition:opacity 1.4s,filter 1.4s;transform:none!important;pointer-events:none}.schattenrest i{display:block;height:100%}.schattenrest.weg{opacity:0;filter:brightness(0) blur(16px)}
+#plakat.gemaelde>div{background:#fff6de;width:min(80%,360px);padding:14px}#plakat.gemaelde svg{width:100%;height:auto}
+.fremd{font-style:italic;color:#8c1f2a;letter-spacing:.5px}.zimmerbild .kopfbild>*{height:100%!important;width:100%!important;object-fit:cover;aspect-ratio:auto!important;filter:none!important}
+#plakat,#beweis,#spiegel{z-index:60}
+@media(min-aspect-ratio:1/1){#spiel:has(.zwei) #kopf{justify-content:flex-start}#spiel:has(.zwei) #b-menue{margin-left:auto}}
+@media(max-aspect-ratio:1/1) and (max-width:480px){.ende:not(.vier) .taste{padding:4px 5px!important;gap:4px!important;font-size:13px!important;justify-content:center}.ende:not(.vier) .taste i{width:22px;height:22px;flex:none}.ende:not(.vier) .taste small{font-size:10.5px}.ende:not(.vier) #b-nein{flex:1.1 1 0!important}.ende:not(.vier) #b-nicht{flex:1.05 1 0!important}}
+
+/* Nächte 8 bis 20 */
+#kunde.geist .figur{opacity:.8;filter:saturate(.55) brightness(1.12) drop-shadow(0 0 12px rgba(190,220,255,.5));animation:schweben 5s ease-in-out infinite alternate}@keyframes schweben{0%{translate:0 0}100%{translate:0 -1.2%}}
+#kunde.aufloesen .figur{transition:opacity 2.8s ease-in,filter 2.8s,translate 2.8s ease-in;opacity:0;translate:0 -9%;filter:brightness(2.4) saturate(.4) blur(6px)}
+#welt.hell::after{content:"";position:absolute;inset:0;z-index:18;pointer-events:none;background:radial-gradient(ellipse at 57% 46%,rgba(255,244,200,.85),rgba(255,226,150,.35) 34%,transparent 68%);animation:hell 5.4s both}@keyframes hell{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
+#kunde.brennt .figur{animation:verbrennen 3.2s linear both;filter:none;opacity:1}@keyframes verbrennen{0%{filter:sepia(.3) brightness(1.1);clip-path:inset(0)}35%{filter:sepia(1) saturate(4) hue-rotate(-22deg) brightness(1.25);translate:.6% 0}40%{translate:-.6% 0}50%{translate:.6% 0}60%{translate:-.4% 0}70%{filter:sepia(1) brightness(.35);clip-path:inset(0)}100%{filter:sepia(1) brightness(.08) blur(3px);clip-path:inset(78% 0 0 0);opacity:.2}}
+#welt.feuer::after{content:"";position:absolute;inset:0;z-index:18;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse at 57% 72%,rgba(255,140,40,.7),rgba(220,60,20,.32) 34%,transparent 66%);animation:flamme .17s infinite alternate}@keyframes flamme{0%{opacity:.62}100%{opacity:1}}
+#funken{left:41%;width:33%;height:64%;bottom:18%;z-index:9;pointer-events:none}#funken i{position:absolute;bottom:0;width:7px;height:7px;border-radius:50%;background:#ffc04a;box-shadow:0 0 9px 3px rgba(255,120,30,.8);animation:funke 1.6s linear infinite both}@keyframes funke{0%{opacity:0;transform:none}12%{opacity:1}100%{opacity:0;transform:translate(var(--w),-46vh) scale(.3)}}
+#welt.rettung{filter:brightness(1.5) sepia(.4)}#welt{transition:filter .5s}
+#begleiter{left:47%;width:30%;aspect-ratio:2/3;bottom:14%;z-index:3;pointer-events:none;opacity:0;transform-origin:50% 100%;transition:opacity 1.6s,transform 1.6s,translate 1.6s}#begleiter :is(img,svg){width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:brightness(.18)}
+#begleiter.b1{opacity:.28;transform:scale(.8);translate:22% 0}#begleiter.b2{opacity:.55;transform:scale(.9);translate:18% 0}#begleiter.b3{opacity:.75;transform:scale(1);translate:13% 0}#begleiter.b4{opacity:.9;transform:scale(1.08);translate:8% 0}#begleiter.b5{opacity:1;transform:scale(1.16);translate:2% 0}
+@media(min-aspect-ratio:1/1){.nah #begleiter{translate:-20% 0}}
+#fleck{left:33%;bottom:17.5%;width:17%;z-index:6;pointer-events:none}
+.aushang.ich b{color:#8c1f2a}#plakat .kopfbild svg,.aushang.ich svg{width:100%;height:100%}
+#stand .kreuz{width:20px;height:20px;display:inline-block}#stand .kreuz svg{display:block}
+#dose #b-kreuz.an{outline:3px solid var(--gelb)}
+
+/* Eigene Ideen */
+#keller{position:absolute;inset:0;z-index:60;background:#05030a;display:grid;align-content:end;justify-items:center;gap:14px;padding:0 16px calc(20px + env(safe-area-inset-bottom));transition:scale .6s ease-in,opacity .6s}#keller.schritt{scale:1.25;opacity:0}
+#keller p{color:#efe6d2;font-size:18px;max-width:34ch;text-align:center;margin:0;z-index:2;text-wrap:balance}#keller .kwahl{display:flex;gap:10px;z-index:2}#keller .kwahl button{min-height:52px;min-width:96px;font-size:17px}
+.gang{position:absolute;inset:0 0 170px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#2a2236 0,#120d1c 38%,#05030a 72%)}.gang::before{content:"";position:absolute;left:50%;bottom:0;width:150%;height:46%;translate:-50% 0;background:linear-gradient(#17111f,#0a0710);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)}
+.tuer{position:absolute;bottom:34%;width:24%;height:46%;max-width:210px;background:linear-gradient(#000,#07050c);border:5px solid #2f2438;border-bottom:0;border-radius:6px 6px 0 0}.tuer.l{left:9%;transform:perspective(500px) rotateY(24deg)}.tuer.r{right:9%;transform:perspective(500px) rotateY(-24deg)}
+.atem{position:absolute;bottom:50%;width:22%;height:16%;border-radius:50%;background:radial-gradient(ellipse,rgba(200,215,240,.5),transparent 68%);filter:blur(7px);opacity:0}.atem.l{left:11%}.atem.r{right:11%}.atem.an{animation:atem 6.6s ease-in-out}@keyframes atem{0%,100%{opacity:0;scale:.5}12%{opacity:.1}26%{opacity:.42;scale:1.15}45%{opacity:0;scale:1.4}58%{opacity:.08;scale:.6}76%{opacity:.4;scale:1.15}}
+.gang .naeher{position:absolute;left:50%;bottom:-6%;height:104%;aspect-ratio:2/3;translate:-50% 0;animation:naeher .7s ease-in both}.gang .naeher :is(img,svg){width:100%;height:100%;object-fit:contain;filter:brightness(.5)}@keyframes naeher{0%{scale:.7;opacity:.4}100%{scale:1.6;opacity:1}}
+#welt.traum{filter:grayscale(.85) contrast(1.15) brightness(.72)}
+#zweiter{left:55%;width:33%;aspect-ratio:2/3;bottom:14%;z-index:4;transform:translateX(230%);transition:transform 1.3s linear}#zweiter.da{transform:none}#zweiter i{display:block;height:100%;scale:var(--gross,1);transform-origin:50% 100%}#welt.zu_zweit #kunde.echt{left:29%}#zweiter.aufloesen .figur{transition:opacity 2.4s ease-in,filter 2.4s;opacity:0;filter:brightness(2.4) blur(6px)}
+#h-licht{left:40%!important;top:50%!important;width:19%;height:6%;display:flex;justify-content:center;align-items:end;gap:6%;background:none}#h-licht i{width:7px;height:9px;border-radius:50% 50% 45% 45%;background:#fff6cf;box-shadow:0 0 10px 5px rgba(255,220,130,.65);animation:licht 3.4s ease-in-out calc(var(--i)*-.7s) infinite alternate}@keyframes licht{0%{opacity:.75;translate:0 0}100%{opacity:1;translate:0 -2px}}
+
+@media(max-aspect-ratio:1/1){#liegt.hoch{bottom:27%}}
+#liegt.verblasst{transition:opacity 2.6s ease-in,filter 2.6s;opacity:0;filter:brightness(2.2) blur(4px)}#liegt.gezogen{transition:translate 1.5s cubic-bezier(.7,0,.9,.4),rotate 1.5s;translate:-50% 170%;rotate:-14deg}

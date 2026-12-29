@@ -1,0 +1,139 @@
+/* Zusätze: Büro, Wetter, Katze, Karten, Enden, Menü. Wird nach dem Stil in index.html geladen. */
+:root{--wand:#3b6b55}
+body{background:var(--wand) radial-gradient(120% 90% at 50% 0,rgba(255,214,140,.16),transparent 60%);background-attachment:fixed}
+#nah{background:#24523f}
+#nah::before{content:"";position:absolute;left:0;top:0;bottom:0;width:36%;background:url(sprites/buero.webp) 62% 22%/420% auto;filter:blur(2px) brightness(.92)}
+#gesicht{z-index:1}
+#objekt{background:#bd8c5c url(sprites/unterlage.webp) center/100% 100%}
+/* Fenster */
+#fenster::after{z-index:3;pointer-events:none;background:linear-gradient(90deg,var(--ink) 0 18%,#8a5636 18% 82%,var(--ink) 82%) 50% 0/3.4% 100% no-repeat,linear-gradient(var(--ink) 0 18%,#8a5636 18% 82%,var(--ink) 82%) 0 48%/100% 3.2% no-repeat;box-shadow:inset 0 0 0 3px var(--ink),inset 0 10px 24px rgba(10,5,20,.5)}
+.draussen,.himmel{position:absolute;inset:0;overflow:hidden}
+.himmel{width:100%;height:100%;object-fit:cover}
+.fall{position:absolute;inset:-20%}
+.regen{background:repeating-linear-gradient(101deg,transparent 0 13px,rgba(190,210,255,.34) 13px 14.5px);-webkit-mask:repeating-linear-gradient(0deg,#000 0 26px,transparent 26px 60px);mask:repeating-linear-gradient(0deg,#000 0 26px,transparent 26px 60px);animation:regnen .5s linear infinite}
+@keyframes regnen{to{translate:-7px 60px}}
+.schnee{background:radial-gradient(circle,#fff 0 1.7px,transparent 2.2px) 0 0/40px 40px,radial-gradient(circle,#fff 0 1.2px,transparent 1.7px) 17px 21px/60px 60px;animation:schneien 5s linear infinite}
+.schnee.zwei{opacity:.6;animation-duration:9s}
+@keyframes schneien{to{translate:0 120px}}
+.blitz{position:absolute;inset:0;background:#dfe6ff;opacity:0;animation:blitzen 11s infinite}
+@keyframes blitzen{0%,91%,93.5%,100%{opacity:0}92%{opacity:.75}94%{opacity:.4}}
+.gast{position:absolute;inset:0;z-index:2}
+.gast :is(img,svg){position:absolute;left:50%;bottom:0;translate:-50% 0;width:auto;height:var(--g,40%);max-width:none;aspect-ratio:2/3;object-fit:contain;object-position:bottom;transition:height .6s}
+.g0{--g:52%}.g1{--g:44%}.g2{--g:84%}.g3{--g:150%}
+.g3 :is(img,svg){bottom:-52%;animation:zittern .12s infinite alternate}
+@keyframes zittern{to{transform:translateX(1.5px)}}
+.laden{position:absolute;top:0;bottom:0;width:50.5%;z-index:4;transition:transform .28s cubic-bezier(.5,0,.8,.6)}
+.laden.l{left:0;transform:translateX(-86%)}.laden.r{right:0;transform:translateX(86%) scaleX(-1)}
+#fenster.zu .laden.l{transform:none}#fenster.zu .laden.r{transform:scaleX(-1)}
+/* Katze, Licht, Staub */
+#katze{left:27.5%;bottom:15.4%;width:13%;aspect-ratio:1;z-index:7;background:none;border:0;box-shadow:none;padding:0;min-height:0}
+button#katze{cursor:pointer}
+#katze.buckel{width:15.5%;left:26.5%;animation:zittern .1s infinite alternate}
+#katze.gestreichelt{animation:huepf .18s 4 alternate}
+#katze.ruhig :is(img,svg),#katze.schlaeft :is(img,svg){animation:atmen 3.4s infinite alternate ease-in-out;transform-origin:50% 100%}
+@keyframes atmen{to{transform:scaleY(1.02)}}
+.schein{position:absolute;inset:0;z-index:8;pointer-events:none;background:radial-gradient(circle at 88% 70%,rgba(255,206,110,.42),rgba(255,190,90,.14) 16%,transparent 32%);mix-blend-mode:screen;transition:opacity .4s}
+#welt.dunkel .schein{opacity:0}#lampe.aus{filter:brightness(.42) saturate(.6)}
+.staub{position:absolute;inset:0;z-index:5;pointer-events:none}
+.staub i{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffe9b8;opacity:0;left:calc(38% + var(--x,0%));top:60%;animation:schweben 14s infinite linear}
+.staub i:nth-child(2){--x:9%;animation-delay:-3s}.staub i:nth-child(3){--x:18%;animation-delay:-6s}.staub i:nth-child(4){--x:27%;animation-delay:-9s}.staub i:nth-child(5){--x:36%;animation-delay:-11s}.staub i:nth-child(6){--x:45%;animation-delay:-2s}.staub i:nth-child(7){--x:-8%;animation-delay:-8s}
+@keyframes schweben{10%{opacity:.5}50%{translate:26px -110px}90%{opacity:.32}100%{translate:-10px -200px;opacity:0}}
+#kunde.nah{scale:1.7;transform-origin:50% 70%}
+/* Zimmer */
+#offenfenster{position:absolute;left:40.5%;top:21%;width:18%;height:33%;z-index:4;pointer-events:none}
+#offenfenster i{position:absolute;top:0;bottom:0;width:50%;background:rgba(214,238,255,.34);border:4px solid #8a5636;outline:2px solid var(--ink);animation:klappern 2.6s infinite alternate ease-in-out}
+#offenfenster i:first-child{left:-16%;transform-origin:0 50%;transform:perspective(420px) rotateY(-52deg)}
+#offenfenster i:last-child{right:-16%;transform-origin:100% 50%;transform:perspective(420px) rotateY(52deg)}
+@keyframes klappern{to{opacity:.72}}
+.licht{position:absolute;inset:0;z-index:3;pointer-events:none}
+.licht.tag{background:linear-gradient(112deg,transparent 36%,rgba(255,240,190,.26) 44%,rgba(255,240,190,.1) 58%,transparent 66%)}
+.licht.abend{background:radial-gradient(circle at 80% 46%,rgba(120,220,225,.24),transparent 24%),radial-gradient(circle at 4% 2%,rgba(255,214,130,.3),transparent 34%)}
+/* Köpfe, Bericht, Kartei */
+.kopfbild{flex:none;width:58px;height:58px;border-radius:50%;border:3px solid var(--ink);background:#5d8a72;overflow:hidden;position:relative;display:block}
+.kopfbild :is(img,svg){position:absolute;left:50%;top:-4%;width:auto;height:calc(100%/var(--h)*92%);max-width:none;translate:-50% 0;aspect-ratio:2/3}
+.zeile{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:2px solid #eee4cc}.zeile>div{flex:1}.zeile p{margin:0 0 4px}
+.zeile .kopfbild{width:50px;height:50px}.zeile.gut .kopfbild{box-shadow:0 0 0 3px #58b06e}.zeile.schlecht .kopfbild{box-shadow:0 0 0 3px var(--rot)}
+.karte{display:flex;gap:12px;padding:12px 0;border-bottom:2px solid #eee4cc}.karte>div{flex:1}.karte p{margin:3px 0}.karte small{display:block;opacity:.75;font-size:13px}.karte>div>b{font:800 17px Grandstander,sans-serif}
+.warnung{color:#a8261c;font-weight:700}.idazettel{background:#fff3b8;border:2px solid var(--ink);border-radius:4px;padding:10px 12px;rotate:-.6deg;margin-bottom:8px}
+/* Enden */
+.endkarte{max-width:640px;margin:auto;padding:28px!important}.endkarte h2{font-size:clamp(30px,7vw,40px);line-height:1.05}.endkarte p{font-size:18px}.endkarte .klein{font-size:14px}
+.endkarte .lehre{background:var(--gelb);border-radius:10px;padding:10px 14px;font-weight:700;font-size:16px}
+.zahlen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:14px;line-height:1.2}.zahlen b{display:block;font:800 30px Grandstander,sans-serif}
+#panel.tod{background:#241a2e;color:#f3e9d8;border-color:#0d0714}#panel.tod .lehre{background:#3a2a48;color:#ffd98a}
+#panel.tod button{color:var(--ink)}
+body.tot{--wand:#120b18!important}
+.sammlung{background:var(--papier);border:3px solid var(--ink);border-radius:12px;padding:10px 14px}.sammlung div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sammlung span{border:2px solid var(--ink);border-radius:99px;padding:2px 11px;font-size:14px;opacity:.55}.sammlung .gut{background:#bfe6c6;opacity:1}.sammlung .tod{background:#3a2a48;color:#fff;opacity:1}
+.test{background:var(--papier);border:3px solid var(--ink)!important;border-radius:12px;padding:8px 14px!important}.test .icons{margin:8px 0}
+/* Kopfzeile, Menü, Knöpfe */
+#stand{display:flex;gap:10px;align-items:center}.punkte{display:flex;gap:5px}.punkte u{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);background:#fff}.punkte .weg{background:var(--ink)}.punkte .jetzt{background:var(--gelb);scale:1.25}
+#menue{position:fixed;inset:0;z-index:200;background:rgba(20,10,26,.66);display:grid;place-items:center;padding:16px}
+#menue>div{background:var(--papier);border:4px solid var(--ink);border-radius:18px;padding:20px;width:min(100%,360px);display:grid;gap:10px}#menue h2{margin:0}#menue button{background:#fff}#menue .gelb{background:var(--gelb)}#menue p{margin:0}
+@media(hover:none){.nurpc{display:none}}
+.alarm{background:var(--rot);color:#fff;animation:puls .6s infinite alternate}@keyframes puls{to{filter:brightness(1.2)}}
+/* Handspiegel und Beweisfoto */
+#spiegel{position:absolute;inset:0;z-index:26;background:rgba(20,10,26,.72);display:grid;place-items:center;cursor:pointer}
+.glas{position:relative;height:86%;aspect-ratio:3/4;border-radius:50%;overflow:hidden;border:14px solid #c9963c;outline:4px solid var(--ink);background:linear-gradient(150deg,#b9d6d0,#6f9a92)}
+.glas i{position:absolute;left:50%;top:7%;width:148%;aspect-ratio:2/3;translate:-50% 0;transform:scaleX(-1)}
+.glas::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.42) 0 14%,transparent 14% 20%,rgba(255,255,255,.22) 20% 25%,transparent 25%)}
+#beweis .quer{aspect-ratio:3/2;height:auto;width:min(84%,560px)}.quer :is(img,svg){object-fit:cover}
+.schlaf{inset:auto!important;left:13%!important;top:50%!important;width:14%;height:15%;background:#4a3a4a;border-radius:50% 50% 42% 42%;border:3px solid var(--ink)}
+@media(max-aspect-ratio:1/1) and (max-width:900px){#nah::before{width:auto;right:0;bottom:70%;background-position:62% 24%;background-size:190% auto}}
+@media(max-aspect-ratio:1/1) and (max-width:900px){#katze{left:31%;width:14%}#katze.buckel{left:29.5%;width:17%}#kopf{font-size:14px}#kopf span{padding:4px 11px}}
+/* Titel: Schrift links neben der Figur */
+#h-bett span{top:34%!important;bottom:auto!important}
+.titelbild #titel{justify-items:center}.titelbild #titel h1{justify-self:start;text-align:left;font-size:clamp(25px,5.2vw,62px);margin-left:1%}
+/* Bewegtes auf eigene Ebenen legen, dann ruckelt es auf dem Handy nicht */
+.fall,.staub i,#katze :is(img,svg),#kunde i{will-change:transform}
+/* Gestalten, die nur aus einem Bild bestehen */
+#kunde:not(.echt) .figur img{opacity:1}
+/* Steht jemand am Fenster, macht die Sprechblase Platz */
+@media(min-width:601px){#buehne.gastda:not(.nah) #blase{left:auto;right:2%;width:33%}}
+.fragen button:last-child:nth-child(odd){grid-column:1/-1}
+.liste .geben{background:#8fdc9f;margin-top:8px}.liste .behalten{background:#ff8b7f}
+@media(max-aspect-ratio:1/1) and (max-width:900px){.zahlen{font-size:12px;gap:5px;hyphens:auto}}
+/* Truhe: bis zu acht Sachen, jede behält ihren Platz */
+#kiste button[data-s]{width:min(27cqw,43cqh)}
+#truhe.rumpelt{animation:rumpeln .16s infinite alternate}@keyframes rumpeln{0%{transform:rotate(-1.4deg)}100%{transform:rotate(1.4deg) translateY(-3%)}}
+#truhe.blutig::after{content:"";position:absolute;left:32%;bottom:-17%;width:5%;height:20%;background:#6e1822;border-radius:0 0 99px 99px;opacity:.85;box-shadow:9px -7px 0 -1px #6e1822}
+.schreck{animation:schreck .4s}@keyframes schreck{0%{filter:invert(1) hue-rotate(180deg)}20%{filter:none;translate:-9px 5px}40%{translate:8px -6px}60%{filter:brightness(.2);translate:-5px 0}100%{filter:none;translate:0}}
+/* Aushang, Handabdrücke, Kratzer */
+.aushang{left:36.1%;top:44.5%;width:7.9%;aspect-ratio:5/6.4;z-index:3;background:#efe4c8;border:2px solid var(--ink);border-radius:2px;box-shadow:2px 3px 0 rgba(20,10,26,.35);padding:3px 0 0;min-height:0;display:grid;justify-items:center;align-content:start;rotate:-2.5deg;cursor:pointer;overflow:hidden}
+.aushang.a1{left:30.6%;top:53%;rotate:4deg;z-index:4}
+.aushang b{font:800 clamp(6px,.82vw,10px)/1.3 Grandstander,sans-serif;color:#8c1f2a}
+.aushang .kopfbild{width:78%;height:auto;aspect-ratio:1;border-width:2px;border-radius:2px;background:#cbbf9f}
+.st1 .kopfbild>*{filter:brightness(0) opacity(.8)}.st2 .kopfbild>*{filter:blur(5px) grayscale(.8) contrast(1.1)}.st3 .kopfbild>*{filter:blur(2.6px) grayscale(.5)}.st4 .kopfbild>*{filter:grayscale(1) contrast(1.1)}
+.aushang.st2 .kopfbild>*{filter:blur(2.4px) grayscale(.8)}.aushang.st3 .kopfbild>*{filter:blur(1.2px) grayscale(.5)}
+#plakat{position:absolute;inset:0;z-index:27;background:rgba(20,10,26,.72);display:grid;place-items:center;cursor:pointer}
+#plakat>div{background:#efe4c8;border:4px solid var(--ink);border-radius:3px;padding:14px 18px;rotate:-1.6deg;display:grid;justify-items:center;gap:8px;width:min(74%,300px);max-height:96%;overflow:auto;text-align:center}
+#plakat b{font:800 25px/1 Grandstander,sans-serif;color:#8c1f2a}#plakat .kopfbild{width:min(46%,128px);height:auto;aspect-ratio:1;border-radius:3px;background:#cbbf9f}#plakat p{margin:0;font-weight:700;font-size:15px;line-height:1.35}
+.abdruck{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.kratzer{left:47%;top:33%;width:12%;height:auto;z-index:2;pointer-events:none}
+/* Spurenakte */
+.spur{border-left:4px solid #8c1f2a;padding:2px 0 2px 10px;margin:8px 0}.spur small{display:block;opacity:.7;font-size:12px}
+.verdacht{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.verdacht button{display:grid;justify-items:center;gap:4px;padding:8px 4px;font-size:13px;background:#fff}
+.verdacht [aria-pressed=true]{background:#2b1d3a;color:#fff}.verdacht [aria-pressed=true] .kopfbild{filter:grayscale(1)}
+#b-tot{background:#2b1d3a;color:#fff;width:100%}
+#kramkarte p{margin:2px 0 6px;font-weight:600;line-height:1.3}
+
+/* Notizbuch am Tresen */
+#buch{position:absolute;inset:0;z-index:30;background:rgba(20,12,26,.55);display:grid;place-items:center;padding:3%}
+#buch .seite{position:relative;width:min(640px,100%);max-height:100%;overflow:auto;background:#fbf3dd repeating-linear-gradient(transparent 0 27px,#d9e4ea 27px 28px);border:3px solid var(--ink);border-radius:10px 18px 18px 10px;padding:12px 16px 16px;box-shadow:inset 14px 0 0 #b4553f}
+#buch .seite>*{margin-left:12px}#b-buchzu{position:sticky;top:0;float:right;z-index:2;min-height:44px}
+/* Im Dunkeln: ganz schwache Ahnung vom Gesicht */
+#nacht.ahnung{background:radial-gradient(circle at var(--x,50%) var(--y,55%),transparent 9%,rgba(13,7,20,.87) 25%)}
+
+/* Aufstützen: Oberkörper kommt vor, die Hände liegen auf dem Tresen */
+#haende{left:41%;width:33%;aspect-ratio:2/3;bottom:14%;z-index:7;pointer-events:none;opacity:0}#haende.an{opacity:1}
+#haende i{display:block;height:100%;scale:var(--gross,1);transform-origin:50% 100%}
+#kunde:not(.raus) .figur,#haende .figur{translate:0 var(--lehn,0%);transition:translate .26s ease-out}
+/* Alle Farbe weicht: die falsche Heidi */
+#welt{transition:filter 1.1s}#welt.zurueck{transition:filter 5.5s ease-in}
+#welt.grau{filter:grayscale(1) contrast(1.35) brightness(.42)}
+#welt.grau::after{content:"";position:absolute;inset:0;z-index:19;pointer-events:none;background:radial-gradient(ellipse at 57% 38%,transparent 14%,rgba(0,0,0,.72) 62%)}
+#welt.grau #kunde{filter:brightness(1.55) contrast(1.1)}
+#kunde.puff{transform:none;opacity:0;scale:1.06;filter:blur(8px);transition:opacity .2s,scale .2s,filter .2s}
+#puff{left:41%;width:33%;aspect-ratio:2/3;bottom:14%;z-index:5;pointer-events:none}
+#puff i{position:absolute;left:50%;top:var(--y);width:var(--w);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#efeaf2 0,#a49bb0 45%,rgba(70,60,84,0) 72%);translate:-50% 0;opacity:0;animation:puffen 1.35s var(--o) ease-out both}
+@keyframes puffen{0%{opacity:0;transform:rotate(var(--a)) translateX(0) scale(.35)}12%{opacity:.95}100%{opacity:0;transform:rotate(var(--a)) translateX(150%) scale(2.1)}}
+.melden{display:block;width:100%;margin-top:8px;text-align:left;background:#ffc93c}.melden:disabled{background:#e6dfd0}.melden.keiner{background:#fff}.melden[aria-pressed=true]{background:#2b1d3a;color:#fff}

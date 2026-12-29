@@ -1,0 +1,103 @@
+// Alle Inhalte: Personen, Gegenstände, Mails. t = Antwort eines Ehrlichen, f = Antwort eines Lügners.
+const PERSONEN={blum:{name:'Herr Blum',stimme:150},kern:{name:'Frau Kern',stimme:300},nico:{name:'Nico',stimme:210}};
+const ORTE = ['am Hauptbahnhof','im Schwimmbad','im Stadtpark','in der Linie 7','im Kino','in der Bäckerei','in der Bibliothek','auf dem Marktplatz'];
+const TAGE = ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+const F = (name,art,x,y,auff,obs,nenn,t,f,fb)=>({name,art,x,y,auff,obs,nenn,t,f,fb});
+const DINGE = {
+ schirm:{name:'Regenschirm',akk:'meinen Regenschirm',er:'er',
+  look:{t:'Gelb, mit einem geschwungenen Griff aus Holz.',f:'Gelb, mit so einem schwarzen Plastikgriff.'},
+  tat:'Griff umdrehen',obs:'Unten in den Griff ist ein kleiner Anker geritzt.',q:'Was ist in den Griff geritzt?',st:'Ein kleiner Anker. Mein Opa war Seemann.',sf:'Geritzt? Äh, meine Initialen natürlich.',
+  falsch:'Höchstens eine verbogene Strebe.',
+  makel:[F('Flicken','flicken',34,34,1,'Ein blauer Flicken, krumm von Hand angenäht.','ein blauer Flicken','Den habe ich nach dem Herbststurm selbst angenäht. Sieht man leider.','Der war schon im Laden dran, das ist so ein Designding.'),
+         F('Kratzer','kratzer',50,80,0,'Ein feiner Kratzer. Ganz frisch, die Kanten sind noch scharf.','ein Kratzer am Griff','Der ist neu. Ich bin in der Tür hängen geblieben.','Ach der. Der ist seit bestimmt zwanzig Jahren dran.')]},
+ teddy:{name:'Teddybär',akk:'meinen Teddybären',er:'er',
+  look:{t:'Braun, mit einer roten Schleife um den Hals.',f:'Braun, mit einem blauen Halstuch.'},
+  tat:'Bauch drücken',obs:'Im Bauch klimpert ein Glöckchen.',q:'Was ist im Bauch versteckt?',st:'Ein Glöckchen. Er klimpert, wenn man drückt.',sf:'Watte? Was soll in einem Teddy schon sein.',
+  falsch:'Vielleicht ist ein Ohr etwas locker.',
+  makel:[F('Naht','naht',54,20,1,'Eine lange Naht mit grünem Faden, quer über die Stirn.','eine grüne Naht auf der Stirn','Der Hund hat ihn erwischt. Ich hatte nur grünes Garn.','Das ist die Naht vom Hersteller. Die sind alle so.'),
+         F('Brandfleck','brand',31,19,0,'Am Ohr ist das Fell leicht angesengt.','eine angesengte Stelle am Ohr','Er saß mal zu nah an einer Kerze.','Das ist nur Dreck. Das geht beim Waschen raus.')]},
+ uhr:{name:'Taschenuhr',akk:'meine Taschenuhr',er:'sie',
+  look:{t:'Golden, an einer kurzen Kette.',f:'Silbern, an einer langen Kette.'},
+  tat:'Deckel öffnen',obs:'Im Deckel klebt ein Foto von einem Hund.',q:'Was ist innen im Deckel?',st:'Ein Foto von Bruno. Das ist mein Hund.',sf:'Ein Foto von meiner Frau, was denn sonst?',
+  falsch:'Sie geht vielleicht ein bisschen nach.',
+  makel:[F('Sprung im Glas','riss',55,62,1,'Ein Sprung zieht sich quer über das Glas.','ein Sprung im Glas','Sie ist mir auf die Badfliesen gefallen.','Ein Sprung? Nein, das ist sicher nur ein Haar auf dem Glas.'),
+         F('Delle','delle',31,68,0,'Eine kleine Delle am Rand, schon ganz glatt poliert.','eine kleine Delle am Rand','Die ist uralt, die war schon bei meinem Vater drin.','Die ist von gestern, da bin ich gestolpert.')]},
+ tasche:{name:'Handtasche',akk:'meine Handtasche',er:'sie',
+  look:{t:'Rot, mit einer goldenen Schnalle.',f:'Rot, mit einem großen Reißverschluss statt Schnalle.'},
+  tat:'Hineinschauen',obs:'Darin liegen elf Hustenbonbons. Sonst nichts.',q:'Was ist in der Tasche?',st:'Nur Hustenbonbons. Ziemlich viele Hustenbonbons.',sf:'Mein Portemonnaie, mein Handy, das Übliche.',
+  falsch:'Der Henkel ist etwas abgenutzt, glaube ich.',
+  makel:[F('Tintenfleck','fleck',25,70,1,'Ein großer Tintenfleck, tief ins Leder gezogen.','ein großer Tintenfleck','Mir ist ein Füller ausgelaufen. Der geht nie wieder raus.','Fleck? Der muss hier bei Ihnen passiert sein.'),
+         F('Kratzer','kratzer',68,74,0,'Drei feine Kratzer nebeneinander. Krallen?','Kratzer unten rechts','Das war meine Katze. Sie hasst Rot.','Da bin ich an einem Nagel hängen geblieben.')]},
+ kanne:{name:'Thermoskanne',akk:'meine Thermoskanne',er:'sie',
+  look:{t:'Blau, mit silbernem Deckel.',f:'Grün, mit silbernem Deckel.'},
+  tat:'Aufschrauben',obs:'Kalter Kakao mit Marshmallows.',q:'Was war zuletzt drin?',st:'Kakao mit Marshmallows. Bitte sagen Sie es keinem.',sf:'Pfefferminztee. Wie immer.',
+  falsch:'Der Deckel klemmt manchmal.',
+  makel:[F('Aufkleber','sticker',44,58,1,'Ein halb abgekratzter Aufkleber mit einem Stern.','ein Aufkleber mit einem Stern','Den wollte ich abmachen. Nach der Hälfte hatte ich keine Lust mehr.','Der gehört zur Marke, das ist das Logo.'),
+         F('Delle','delle',39,85,0,'Eine Delle am Boden. Der Lack ist dort alt und stumpf.','eine Delle unten','Die ist vom Wandern, bestimmt fünf Jahre her.','Die ist brandneu, da bin ich echt sauer drüber.')]},
+ kamera:{name:'Kamera',akk:'meine Kamera',er:'sie',
+  look:{t:'Schwarz-silbern, mit einem orangen Gurt.',f:'Ganz schwarz, mit einem schwarzen Gurt.'},
+  tat:'Letztes Foto',obs:'Das letzte Foto zeigt eine Ente. Sehr nah.',q:'Was zeigt das letzte Foto?',st:'Eine Ente. Sie kam plötzlich sehr nah.',sf:'Einen Sonnenuntergang am Meer.',
+  falsch:'Vielleicht Staub auf der Linse.',
+  makel:[F('Klebeband','flicken',80,61,1,'Das Batteriefach hält nur mit blauem Klebeband.','blaues Klebeband am Gehäuse','Die Klappe ist abgebrochen. Klebeband hält alles.','Das ist ein Farbfilter. Für Profis.'),
+         F('Kratzer','kratzer',24,65,0,'Ein feiner Kratzer am Gehäuse.','ein Kratzer am Gehäuse','Der kommt vom Schlüsselbund im Rucksack.','Da ist kein Kratzer. Da war nie einer.')]},
+ boerse:{name:'Geldbörse',akk:'meine Geldbörse',er:'sie',
+  look:{t:'Grün, zum Klappen, mit einem Druckknopf.',f:'Grün, so eine lange mit Reißverschluss.'},
+  tat:'Aufklappen',obs:'Kein Geld. Dafür eine volle Stempelkarte vom Eisladen.',q:'Was ist drin?',st:'Geld keins. Aber eine volle Stempelkarte vom Eisladen!',sf:'Ungefähr zweihundert Euro in Scheinen.',
+  falsch:'Eine Naht geht vielleicht langsam auf.',
+  makel:[F('Loch','loch',25,68,1,'Ein Loch in der Ecke. Ein Finger passt durch.','ein Loch in der Ecke','Darum ist ja auch nie Geld drin.','Ein Loch? Das hat dann der Finder reingemacht.'),
+         F('Fleck','fleck',50,38,0,'Ein kleiner rosa Fleck. Riecht nach Erdbeere.','ein rosa Fleck','Erdbeereis. Ich bereue nichts.','Das ist bestimmt Nagellack.','#ff9fb0')]},
+ spieluhr:{name:'Spieluhr',akk:'meine Spieluhr',er:'sie',
+  look:{t:'Lila, mit einer kleinen Tänzerin obendrauf.',f:'Lila, mit einem Karussellpferd obendrauf.'},
+  tat:'Schublade öffnen',obs:'In der Schublade liegt ein Milchzahn.',q:'Was liegt in der kleinen Schublade?',st:'Mein erster Milchzahn. Meine Mutter fand das süß.',sf:'Ein Ring. Sehr wertvoll, daher die Eile.',
+  falsch:'Sie ist vielleicht etwas verstimmt.',
+  makel:[F('Riss','riss',52,77,1,'Ein Riss durch das Holz, mit Kleber gefüllt.','ein geklebter Riss','Mein Bruder hat sie geworfen. Ich habe sie geklebt.','Das ist die Maserung. Echtes Holz lebt.'),
+         F('Kerben','kratzer',22,90,0,'Am Sockel sind fünf Striche eingeritzt.','fünf Striche am Sockel','Ein Strich für jeden Umzug.','Das ist vom Transport hierher.')]},
+ koffer:{name:'Koffer',akk:'meinen Koffer',er:'er',
+  look:{t:'Orange, mit zwei Schnallen.',f:'Orange, mit vier Rollen.'},
+  tat:'Öffnen',obs:'Nur linke Socken. Ordentlich gefaltet.',q:'Was ist im Koffer?',st:'Socken. Nur die linken. Fragen Sie nicht.',sf:'Hemden, Hosen, Zahnbürste. Urlaub eben.',
+  falsch:'Ein Schloss hakt ein bisschen.',
+  makel:[F('Aufkleber','sticker',50,60,1,'Ein halb abgerissener Aufkleber mit einem Stern.','ein Aufkleber mit Stern','Aus dem Ferienlager. Ich war Sternengruppe.','Den hat die Bahn draufgeklebt, wegen Gepäck.'),
+         F('Brandfleck','brand',85,55,0,'Eine kleine angesengte Stelle.','eine Brandstelle','Ich habe ihn neben dem Lagerfeuer abgestellt.','Ach, das ist bestimmt nur der Ruß von der Heizung.')]},
+ brille:{name:'Brille',akk:'meine Brille',er:'sie',
+  look:{t:'Rund, mit rotem Gestell.',f:'Eckig, mit rotem Gestell.'},
+  tat:'Bügel ansehen',obs:'Innen auf dem Bügel sind drei Herzen gemalt.',q:'Was ist innen auf dem Bügel?',st:'Drei Herzen. Das war meine Nichte, mit Nagellack.',sf:'Nur die Marke, glaube ich. Oder die Größe.',
+  falsch:'Ein Bügel ist ein bisschen locker.',
+  makel:[F('Klebeband','flicken',50,44,1,'In der Mitte mit blauem Band geflickt.','blaues Band in der Mitte','Ich habe mich draufgesetzt. Zweimal.','Das ist jetzt Mode. Steht in jedem Magazin.'),
+         F('Sprung','riss',28,50,0,'Ein winziger Sprung im linken Glas.','ein Sprung im linken Glas','Der ist vom selben Tag. Ich bin schwer.','Das Glas ist ganz neu, da kann nichts sein.')]},
+ trompete:{name:'Trompete',akk:'meine Trompete',er:'sie',
+  look:{t:'Golden, mit drei Ventilen und einer grünen Kordel.',f:'Silbern, mit einer roten Kordel.'},
+  tat:'Hineinschauen',obs:'Im Trichter steckt ein Tennisball.',q:'Was steckt im Trichter?',st:'Ein Tennisball. Das war der Wunsch der Nachbarn.',sf:'Nichts. Was soll da stecken?',
+  falsch:'Ein Ventil klemmt manchmal.',
+  makel:[F('Delle','delle',80,36,1,'Eine große Delle am Trichter, von innen herausgedrückt.','eine große Delle am Trichter','Ich habe sie mit einem Löffel wieder rausgedrückt.','Die gehört so, das macht den Klang wärmer.'),
+         F('Kratzer','kratzer',45,40,0,'Ein tiefer, dunkel angelaufener Kratzer. Also alt.','ein alter Kratzer','Der war schon drin, als ich sie auf dem Flohmarkt kaufte.','Der ist von heute Morgen.')]},
+ buch:{name:'Buch',akk:'mein Buch',er:'es',
+  look:{t:'Türkis, mit einem Mond auf dem Umschlag.',f:'Türkis, mit einer Sonne auf dem Umschlag.'},
+  tat:'Aufschlagen',obs:'Als Lesezeichen dient eine Scheibe Käse.',q:'Was benutzen Sie als Lesezeichen?',st:'Käse. Es war gerade nichts anderes da.',sf:'So ein Bändchen, wie jeder normale Mensch.',
+  falsch:'Eine Seite hat vielleicht ein Eselsohr.',
+  makel:[F('Fleck','fleck',64,80,1,'Ein großer Fleck auf dem Einband. Riecht nach Tomatensoße.','ein großer Soßenfleck','Spaghetti und Lesen verträgt sich nicht.','Das gehört zum Titelbild, das ist Kunst.','#c0371f'),
+         F('Riss','riss',70,20,0,'Ein kleiner Riss, von hinten mit Klebestreifen gesichert.','ein kleiner Riss oben','Den habe ich geklebt. Von innen, ganz ordentlich.','Hm, der muss ganz neu sein. Davon weiß ich nichts.')]},
+ schluessel:{name:'Schlüsselbund',akk:'meinen Schlüsselbund',er:'er',
+  look:{t:'Zwei Schlüssel und ein kleiner gelber Anhänger.',f:''},
+  tat:'Anhänger umdrehen',obs:'Auf dem Anhänger ist Ihr Zimmer gemalt. Jemand sitzt am PC.',q:'Was ist auf dem Anhänger?',st:'Ihr Zimmer. Ich habe es heute Nachmittag gemalt.',sf:'',falsch:'',
+  makel:[F('Kratzer','kratzer',55,62,1,'Der Kratzer von damals, als Sie sich ausgesperrt haben.','ein langer Kratzer','Vom Aussperren. Im März. Wir haben auf der Treppe gesessen. Sie und ich.','')]}
+};
+const PERKS = {
+ lupe:{name:'Lupe',preis:20,text:'Feine Makel sind deutlicher zu sehen.'},
+ tee:{name:'Baldriantee',preis:25,text:'Eine Frage mehr pro Kunde.'},
+ kamera:{name:'Überwachungskamera',preis:30,text:'Einmal pro Nacht: Zeigt, ob der Kunde am Fundort war. Wer nicht drauf ist, war nicht da.'}
+};
+const MAILS = {
+ 1:[{v:'Fundbüro Sonnenschein',b:'Herzlichen Glückwunsch, Sie haben den Job!',t:`<p>Hallo und willkommen!</p><p>Wir freuen uns riesig, dass Sie die Nachtschicht im Fundbüro Sonnenschein übernehmen. Die Arbeit ist ganz einfach:</p><ul><li>Menschen kommen und wollen ihre Sachen zurück.</li><li>Manche lügen. Finden Sie heraus, wer.</li><li>Ehrliche bekommen ihr Eigentum, Lügner bekommen einen schönen Abend gewünscht.</li></ul><p>Ihre erste Schicht beginnt heute. Ich erkläre Ihnen alles vor Ort.</p><p>Sonnige Grüße<br>Heidi Heller, Leitung</p>`},
+    {v:'Pizza Paolo',b:'Wir vermissen dich!',t:'<p>Du hast seit vier Stunden nicht bestellt. Ist alles okay?</p><p>Dein Paolo</p>'}],
+ 2:[{v:'Heidi Heller',b:'Heute sind Sie allein',t:'<p>Das war doch ein schöner Start! Heute Nacht schaffen Sie das ohne mich.</p><p>Im Dienstbedarf auf Ihrem Computer können Sie sich etwas für die Arbeit kaufen.</p><p>Und schauen Sie genau in Koffer und Taschen. Da rutscht gern mal etwas von anderen Leuten hinein. So etwas kommt in die Blechdose.</p><p>Und lüften Sie bitte nicht. Das Fenster klemmt.</p><p>Heidi</p>'}],
+ 3:[{v:'Heidi Heller',b:'Läuft doch!',t:'<p>Schön, dass Sie sich so schnell eingelebt haben.</p><p>Das Licht flackert manchmal, das ist die alte Leitung. Der Hausmeister weiß Bescheid.</p><p>Kleiner Tipp noch: Manche Kunden wissen erstaunlich viel. Mehr, als sie wissen können. Da schaue ich lieber zweimal hin.</p><p>Heidi</p>'},
+    {v:'Pizza Paolo',b:'Deine Bestellung ist unterwegs',t:'<p>Einmal Margherita, einmal Funghi, zwei Gabeln. Wie immer.</p><p>Dein Paolo</p>'}],
+ 4:[{v:'Heidi Heller',b:'Kurze Frage',t:'<p>Haben Sie gestern das Fenster angefasst? Innen waren lauter Streifen. Olga, unsere Putzkraft, war ganz verwundert.</p><p>Sie macht tagsüber übrigens auch Fundsachen sauber, wenn sie Zeit hat.</p><p>Heidi</p>'}],
+ 5:[{v:'Heidi Heller',b:'Fast eine Woche!',t:'<p>Die letzte Aushilfe hat nur vier Nächte geschafft. Sie sind also schon Rekord.</p><p>Weiter so!</p><p>Heidi</p>'},
+    {v:'Hausverwaltung',b:'Lärm am Vormittag',t:'<p>Guten Tag,</p><p>Nachbarn haben sich über Schritte in Ihrer Wohnung beschwert, täglich zwischen 10 und 12 Uhr. Bitte nehmen Sie Rücksicht.</p><p>Freundliche Grüße<br>Ihre Hausverwaltung</p>'}]
+};
+// Doppelgänger in der Truhe: gleiche Sorte, andere Farbe, anderer Makel.
+const ABWEICHUNG=[{name:'Farbklecks',art:'fleck',fb:'#f4f1ea',obs:'Ein dicker weißer Farbklecks.'},{name:'Aufkleber',art:'sticker',obs:'Ein halb abgerissener Aufkleber.'},{name:'Loch',art:'loch',obs:'Ein ausgefranstes Loch.'}];
+const REGELN=['Passt die Beschreibung zu <b>nichts in der Truhe</b>? Dann haben wir es eben nicht. Das ist kein Verbrechen.','Wer seine Sachen kennt, weiß, <b>wie sie aussehen</b> und <b>was drin ist</b>. Wer das falsch sagt, lügt fast immer.','<b>Große Makel</b> kennt der Besitzer. <b>Winzige</b> kann man übersehen.','Eine Stunde daneben? <b>Normal.</b> Falscher Tag oder viele Stunden daneben? <b>Verdächtig.</b>','Ein kleiner Irrtum ist menschlich. <b>Zwei klare Fehler</b> sind eine Lüge.','Das <b>Gesicht</b> verrät oft etwas, ist aber kein Beweis. Auch Ehrliche werden mal nervös.','Die Kunden <b>sehen nicht</b>, was Sie in der Hand halten. Verraten Sie nicht zu viel.','Liegt in einem Fundstück etwas, das dem Kunden <b>nicht gehört</b>? Herausnehmen und in die Blechdose legen. Vielleicht fragt noch jemand danach.','Fragen Sie <b>erst offen</b> nach Makeln. Wer direkt fragt, verrät sie.'];
+const FRISCH=[{name:'Dreckfleck',art:'dreck',obs:'Matsch. Noch ein bisschen feucht.'},{name:'Schramme',art:'kratzer',obs:'Eine Schramme. Es klebt Straßenstaub drin.'},{name:'Sprung',art:'riss',obs:'Ein Sprung mit ganz scharfen Kanten.'}];
+const STELLE={schirm:[66,37],teddy:[65,41],uhr:[61,75],tasche:[58,81],kanne:[47,75],kamera:[77,79],boerse:[27,40],spieluhr:[28,62],koffer:[50,82],brille:[73,50],trompete:[30,46],buch:[34,26],schluessel:[30,60]};
