@@ -30,10 +30,16 @@ const MUSIK=(()=>{
  const lautstaerke=()=>k&&k.laut.gain.setTargetAtTime(an?pegel*platz:0,AC.currentTime,platz<1?.12:.35);
  async function start(){const b=await daten();if(!b)return;let puffer;try{puffer=await AC.decodeAudioData(b)}catch{return}
   const K=musikKette(AC,puffer);K.laut.gain.value=0;K.fahre(0,0,AC.currentTime,0);K.q.start();K.lfo.start();const soll=bis,s=sek||5;k=K;von=bis=0;sek=0;lautstaerke();ziel(soll,s)}
- const wecken=()=>{if(!AC){try{AC=new AudioContext()}catch{return}start()}else if(AC.state!='running'&&!document.hidden)AC.resume().catch(()=>{})};
+ // iPad und iPhone: Im Stumm-Modus schweigen Browserspiele, Videos aber nicht. Also meldet sich das Spiel als Wiedergabe an.
+ // Neuere Geräte haben dafür einen Schalter, ältere brauchen ein lautloses Musikstück, das nebenher läuft.
+ let lautlos=null;const alsWiedergabe=()=>{if(navigator.audioSession){try{navigator.audioSession.type='playback'}catch{}return}
+  if(!(/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1))return;
+  if(!lautlos){lautlos=new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');lautlos.loop=true;lautlos.setAttribute('playsinline','')}if(lautlos.paused&&!document.hidden)lautlos.play().catch(()=>{})};
+ alsWiedergabe();
+ const wecken=()=>{alsWiedergabe();if(!AC){try{AC=new AudioContext()}catch{return}start()}else if(AC.state!='running'&&!document.hidden)AC.resume().catch(()=>{})};
  // Safari auf iPad und iPhone gibt den Ton erst frei, wenn der Finger wieder hochgeht.
  for(const e of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,wecken,true);
- document.addEventListener('visibilitychange',()=>{if(AC)(document.hidden?AC.suspend():AC.resume()).catch(()=>{})});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)lautlos?.pause();if(AC)(document.hidden?AC.suspend():AC.resume()).catch(()=>{})});
  /* Geräusche, alle im Browser erzeugt. g = ob Geräusche an sind. */
  let g=true,rausch=null,reg=null;
  const puffer=()=>rausch??=(()=>{const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b})();
