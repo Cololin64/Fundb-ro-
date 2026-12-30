@@ -167,3 +167,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 
 /* Verfall der Toten: Die Farbe geht aus Haut und Kleidung */
 :is(#kunde,#haende)[data-vf="1"] .figur{filter:saturate(.86)}:is(#kunde,#haende)[data-vf="2"] .figur{filter:saturate(.68) brightness(.97)}:is(#kunde,#haende)[data-vf="3"] .figur{filter:saturate(.52) brightness(.92)}
+/* Eine Frage im Zimmer muss man auch beantworten können. Solange sie offen ist, wartet der Rest des Zimmers. */
+#panel.denkt.frage{pointer-events:auto}#haupt:has(#panel.denkt.frage) #buehne{pointer-events:none}
+/* „Danach fragen“ geht vor, falls der Knopf zum Öffnen auf kleinen Bildschirmen darüber ragt. */
+#fund{z-index:6}@media(max-width:760px){#objekt #b-tat{max-width:42%;line-height:1.15}}
