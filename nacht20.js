@@ -123,3 +123,13 @@ BRANDT.geist=['„{n} liegt hier bei uns. Aber hören Sie: Ein gewisser Vogt hat
 const VOGTREGELN=['<b>Vogt:</b> Kennt Ort und Tag, aber nicht die Uhrzeit? Geliehenes Gesicht. Ablehnen.','<b>Vogt:</b> Kennt die Uhrzeit auf die Minute, aber sonst fast nichts? Wirklich tot. Geben Sie die Sachen heraus.'];
 FEHLTGRUND.begleiter='Zuletzt gesehen vor Ihrem Tresen. Von dort führen Fußspuren weg. Zwei Paar, sehr dicht hintereinander.';
 for(const w of['vogt','vogtuhr']){HALS[w]=.28;for(const q of['denkt','verschraenkt','zuckt','stuetzt','steht','steht_auf','redet','laeuft','seltsam','froh','nervoes','nervoes_auf','ertappt','ertappt_auf','sauer','sauer_auf'])FERTIG.add(w+'_'+q)}
+
+// Rosalbas Geist: Nach der Frage, ob die Nacht ruhig wird, darf man weiterfragen. Alles, was sie sagt, stimmt.
+const SEHERIN={fragen:[['w1','Wer von denen lebt nicht mehr?'],['w2','Wer lügt mich heute noch an?'],['w3','Wen holt es als Nächstes?'],['w4','Und was wird aus mir?']],
+ nein:'Nein, Herzchen. Früher habe ich geraten und die Kerze geradegerückt. Jetzt sehe ich es wirklich. Frag mich, solange ich noch hier bin.',
+ ja:'Ja, Herzchen. Nach mir wird es ruhig. Früher habe ich das nur behauptet, jetzt sehe ich es wirklich. Frag mich, solange ich noch hier bin.',
+ boese:['Einer trägt das Gesicht von {x}. Es passt ihm nicht. Frag nach der Uhrzeit, die weiß er nie.','Es sind mehrere. Sie tragen die Gesichter von {x}. Frag nach der Uhrzeit, die wissen sie nie.'],geist:'Und dann sehe ich noch {x}. Da brauchst du keine Angst zu haben. So wie bei mir.',keiner:'Niemand. Nach mir kommen heute nur noch Warme.',
+ unsichtbar:'Und einer, den du gar nicht sehen wirst.',zwei:'Und dann stehen zwei vor dir, mit nur einem Gesicht.',spiegel:'Und zum Schluss kommt jemand, der aussieht wie du.',vogt:'Und ganz am Ende klopft der Vogt. Frag ihn, wie spät es ist. Bitte, Herzchen, frag ihn.',
+ luege:'Pass auf bei {x}. Da liegt eine Karte unter dem Tisch.',ehrlich:'Nach mir lügt heute keiner mehr. Das kommt selten vor.',
+ naechster:'{N}. Bald. Ich habe die Karte dreimal gelegt. Sag es {ihm} nicht, es ändert nichts.',niemand:'Ich lege die Karte, und sie ist leer. Im Moment holt es niemanden.',
+ ich:['Noch ein einziger Fehler, Herzchen, dann sitzt du hier drüben neben mir. Und ich habe nur einen Stuhl.','Du hast zu viele hineingelassen. Sie stehen alle noch da draußen und zählen dich.','Ich sehe dich hinter diesem Tresen, {x}. Danach ist da nur noch Licht. Ob es die Lampe ist, kann ich nicht erkennen.']};

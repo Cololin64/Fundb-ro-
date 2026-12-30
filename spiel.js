@@ -35,8 +35,9 @@ const gefunden=w=>S.geklaert[w]!=null&&S.n>S.geklaert[w];
 const spur=(id,text)=>{if(text&&!S.spuren.some(x=>x.id==id))S.spuren.push({id,t:text,n:S.n})};
 // Wer stirbt, kommt nie wieder selbst. Ab da können Gestaltwandler sein Gesicht tragen. Ein paar Leute bleiben immer übrig.
 // Ida bleibt am Leben, bis auch die falsche Ida eine Stimme hat. Sonst würde das Piepsen sie verraten.
-const offenes=()=>[S.z?.wer,S.sucher?.wer,...S.aerger.map(a=>a.wer)],gefaehrdet=w=>lebt(w)&&w!='metzger'&&(w!='harms'||S.pfeife||S.n>8)&&(w!='ida'||S.zettel&&(!STIMMLAGE.ida||!!schnipsel('ida',"Auf der Seite stand eine Zahl.")))&&STAMM.filter(lebt).length>6;
-function verschwinden(w,wegen='ohne'){if(!w){const ok=w=>gefaehrdet(w)&&!offenes().includes(w),l=STAMM.filter(w=>ok(w)&&S.kartei[w]?.besuche);w=wuerfel(l.length?l:STAMM.filter(w=>ok(w)&&!AB[w]))}if(!w||!lebt(w))return;
+const offenes=()=>[S.z?.wer,S.sucher?.wer,...S.aerger.map(a=>a.wer)],gefaehrdet=w=>lebt(w)&&w!='metzger'&&w!='anselm'&&(w!='harms'||S.pfeife||S.n>8)&&(w!='ida'||S.zettel&&(!STIMMLAGE.ida||!!schnipsel('ida',"Auf der Seite stand eine Zahl.")))&&STAMM.filter(lebt).length>6;
+// Pater Anselm trägt sein Kreuz, an ihn kommt nichts heran. Hat Rosalbas Geist jemanden vorhergesagt, trifft es genau den.
+function verschwinden(w,wegen='ohne'){if(!w&&S.prophezeit){const p=S.prophezeit;S.prophezeit='';if(gefaehrdet(p)&&!offenes().includes(p))w=p}if(!w){const ok=w=>gefaehrdet(w)&&!offenes().includes(w),l=STAMM.filter(w=>ok(w)&&S.kartei[w]?.besuche);w=wuerfel(l.length?l:STAMM.filter(w=>ok(w)&&!AB[w]))}if(!w||!lebt(w))return;
  S.tote.push(w);S.totseit[w]=S.n+1;S.wegen[w]=wegen;if(S.z?.wer==w)S.z=null;if(S.sucher?.wer==w)S.sucher=null;S.aerger=S.aerger.filter(a=>a.wer!=w)}
 // „Herr Blum“ wird im Akkusativ und Dativ zu „Herrn Blum“.
 const namn=w=>(PERSONEN[w]||w).name.replace(/^Herr /,'Herrn ');
@@ -597,7 +598,7 @@ function aufraeumen(){const muss=N.kiste.filter(s=>s.id==S.z?.sid||S.sucher&&s.d
 /* ---------- Bühne ---------- */
 function buehne(){haupt.className='zwei';wo('Nacht '+S.n);
  haupt.innerHTML=`<div id="buehne"><div id="welt"><div class="bg">${bild('buero')}</div><button class="teil" id="fenster" aria-label="Fenster" tabindex="-1"><div class="draussen">${himmel(S.n)}</div>${S.n>=7?ABDRUCK(S.n):''}<span class="gast"></span>${S.n>=6?`<span class="laden l">${LADENBLATT()}</span><span class="laden r">${LADENBLATT()}</span>`:''}</button><div class="teil" id="uhr">${UHR(132,11)}</div>${S.perks.includes('disko')?`<div class="teil" id="disko" aria-hidden="true"><i class="kette"></i><i class="kugel"></i></div><div class="diskolicht" aria-hidden="true">${'<i></i>'.repeat(14)}</div>`:''}${aushaenge()}${S.n>=8?SPURENBILD():''}${S.bildan?`<button class="teil" id="wandbild" aria-label="Bild an der Wand">${WANDBILD(bildstufe())}</button>`:''}<div id="regalloch"></div>
- <div class="teil b0" id="begleiter" aria-hidden="true">${S.n>=14?bild('fenstergestalt'):''}</div><div class="teil" id="kunde"><i></i></div><div class="teil" id="tresen">${bild('tresen')}</div><div class="teil echt" id="haende"><i></i></div><button class="teil" id="truhe" aria-label="Truhe mit Fundsachen">${bild('truhe_zu')}</button>${S.katze?'<button class="teil ruhig" id="katze" aria-label="Krümel, die Katze"></button>':''}${S.perks.includes('thermo')?'<div class="teil" id="thermo" role="img" aria-label="Thermometer"><b>19°</b></div>':''}<div class="teil" id="lampe"></div><div class="schein"></div><div class="staub">${'<i></i>'.repeat(7)}</div></div><div id="holz"></div><div id="nah" hidden></div><div id="nacht" hidden></div>
+ <div class="teil b0" id="begleiter" aria-hidden="true">${S.n>=14?bild('fenstergestalt'):''}</div><div class="teil" id="kunde"><i></i></div><div class="teil" id="tresen">${bild('tresen')}</div><div class="teil echt" id="haende"><i></i></div><button class="teil" id="truhe" aria-label="Truhe mit Fundsachen">${bild('truhe_zu')}</button>${S.katze?'<button class="teil ruhig" id="katze" aria-label="Krümel, die Katze"></button>':''}${S.perks.includes('thermo')?`<div class="teil" id="thermo" role="img" aria-label="Thermometer">${THERMOBILD}<b>19°</b></div>`:''}<div class="teil" id="lampe"></div><div class="schein"></div><div class="staub">${'<i></i>'.repeat(7)}</div></div><div id="holz"></div><div id="nah" hidden></div><div id="nacht" hidden></div>
  <div id="blase" hidden></div><div id="farbe" style="background:${tint()}"></div><div id="dunkel"></div></div><div id="panel"></div>`;
  fleckZeigen();fensterZeigen();lampeZeigen();if(S.katze){katze('schlaeft');$('#katze').onclick=katzeKlick}$('#fenster').onclick=fensterKlick;document.querySelectorAll('[data-aushang]').forEach(b=>b.onclick=()=>aushangZeigen(b.dataset.aushang));MUSIK.regen({regen:.05,gewitter:.08}[WETTER[S.n]]||0);$('#truhe').classList.toggle('blutig',S.n>=9);regalZeigen();if($('#wandbild'))$('#wandbild').onclick=wandbildZeigen;$('#uhr').onclick=()=>{if(N?.uhrrueck){N.uhrrueck=false;bemerkt(zieh(ANOTEXT.uhr))}};$('#lampe').onclick=()=>{if($('#lampe').classList.contains('kopf')){$('#lampe').classList.remove('kopf');bemerkt(ANOTEXT.lampe[0])}};$('#truhe').onclick=()=>{if(K&&K.phase=='verhoer'&&!K.fertig)truheAuf()};
  const b=$('#buehne'),li=e=>{const r=b.getBoundingClientRect();b.style.setProperty('--x',(e.clientX-r.left)/r.width*100+'%');b.style.setProperty('--y',(e.clientY-r.top)/r.height*100+'%');if(N?.fratze&&imLicht())fratzeWeg()};b.addEventListener('pointermove',li);b.addEventListener('pointerdown',li);
@@ -684,7 +685,7 @@ function fratzen(f){const L=lauf,weiter=()=>setTimeout(schritt,1800+Math.random(
 const ruhe=()=>{if(N){N.mund=false;N.spricht=false}figur()};
 // Wer nicht mehr lebt, bringt Kälte mit. Meistens. Und manchmal friert auch nur jemand.
 const gradFuer=f=>f.monster||f.geist||f.echo?chance(.86)?10+Math.floor(Math.random()*5):18:f.begleiter?16:chance(.07)?15:19+Math.floor(Math.random()*3);
-function klima(g=19,still=false){const t=$('#thermo b');if(t){const frost=WETTER[S.n]=='schnee'?1:0;t.textContent=g-frost+'°';$('#thermo').classList.toggle('kalt',g<16)}$('#disko')?.classList.toggle('steht',still)}
+function klima(g=19,still=false){const t=$('#thermo b');if(t){const frost=WETTER[S.n]=='schnee'?1:0;t.textContent=g-frost+'°';$('#thermo').style.setProperty('--grad',Math.max(.08,Math.min(1,(g-frost-4)/22)));$('#thermo').setAttribute('aria-label','Thermometer: '+(g-frost)+' Grad');$('#thermo').classList.toggle('kalt',g<16)}$('#disko')?.classList.toggle('steht',still)}
 async function rein(fig){const L0=lauf;await personLaden(fig);if(L0!=lauf||!N)return;if(!N.stumm)MUSIK.glocke();if(S.katze&&$('#katze')?.classList.contains('schlaeft'))katze('ruhig');N.fig=fig;N.miene='';N.koerper='';N.lehnt=0;N.gelehnt=false;N.geht=true;const k=$('#kunde');k.className='teil geht';figur();await warte(80);k.classList.add('da');if(K&&fig==K.wer)klima(K.grad,K.grad<16&&chance(.6));await warte(ruhig?50:1300);k.classList.remove('geht');N.geht=false;ruhe()}
 async function raus(){const k=$('#kunde');const p_=$('#panel');if(p_&&!p_.querySelector('p')){p_.className='';p_.innerHTML=''}abbruch++;stimmeAus();$('#blase').hidden=true;N.geht=true;N.koerper='';if($('#begleiter'))$('#begleiter').className='teil b0';k.className='teil geht raus';klima();figur();await warte(ruhig?50:1300);N.geht=false}
 async function schwarz(t,ms=1300){const d=$('#dunkel');d.innerHTML=t?`<span class="traumtext">${t}</span>`:'';d.classList.add('an');await warte(ms+500);d.classList.remove('an');await warte(300)}
@@ -743,13 +744,13 @@ const freiesStueck=(w,k,vor)=>[N.cases[k]?.ding,...mische([...S.alt,...S.stapel]
 function platzFrei(schlicht){const ehrliche=N.cases.filter(f=>!f.luegt&&!f.wieder&&!f.spaet&&!f.klein&&!f.geist).length;let k=N.cases.findIndex(f=>f.luegt==(ehrliche<2)&&!f.wieder&&!f.spaet&&!f.klein&&!f.zwilling&&!f.monster&&!f.geist&&!f.echo);return k<0?N.cases.findIndex(f=>!f.wieder&&!f.zwilling&&!f.monster&&!f.geist&&!f.echo&&f.wer!='metzger'):k}
 function geisterGaeste(){const P=GASTPLAN[S.n];if(!P)return;
  let g=Math.floor(P.g||0)+ +chance((P.g||0)%1);const tot=()=>mische(S.tote.filter(w=>!S.erloest.includes(w)&&!S.verbrannt.includes(w)&&(S.totseit[w]||0)<=S.n&&!N.cases.some(f=>f.wer==w)));
- for(;g>0;g--){const w=tot()[0];if(!w)break;const k=platzFrei();if(k<0)break;const d=freiesStueck(w,k);if(!d)continue;const f=fall(w,d,false,8);
-  Object.assign(f,{geist:true,frisch:null,lug:{},ohne:undefined});f.A.ort=zieh(GEISTORT);f.A.zeit=satz(zieh(GEISTZEIT),{s:f.std});f.A.plausch=zieh(GEISTPLAUSCH);
+ for(;g>0;g--){const T_=tot(),w=T_.includes('rosalba')&&chance(.7)?'rosalba':T_[0];if(!w)break;const k=platzFrei();if(k<0)break;const d=freiesStueck(w,k);if(!d)continue;const f=fall(w,d,false,8);
+  Object.assign(f,{geist:true,frisch:null,lug:{},ohne:undefined});f.A.ort=zieh(GEISTORT);f.A.zeit=satz(zieh(GEISTZEIT),{s:f.std});f.A.plausch=zieh(GEISTPLAUSCH);if(w=='rosalba')f.pl='Wird die Nacht ruhig?';
   f.grund=[`${Er(w)} wusste die Uhrzeit auf die Minute, aber weder Ort noch Tag. Bei denen, die sich ein Gesicht nur leihen, ist es genau umgekehrt.`];N.cases.splice(k,1,f)}
  // Der Nachsprecher braucht jemanden vor sich, der wirklich etwas gesagt hat.
  if(P.e){const w=mische(S.tote.filter(w=>haelt(w)&&!N.cases.some(f=>f.wer==w)))[0],k=N.cases.findIndex((f,i)=>i>0&&!f.wieder&&!f.zwilling&&!f.monster&&!f.geist&&!f.klein&&!N.cases[i-1].klein&&!N.cases[i-1].geist&&!N.cases[i-1].monster);
   if(w&&k>0){const d=freiesStueck(w,k,N.cases[k-1].wer);if(d){const f=fall(w,d,true,8);Object.assign(f,{echo:true,ohne:undefined,trug:false});traegtAb(f);N.cases.splice(k,1,f)}}}
- if(P.b){const l=N.cases.filter(f=>!f.monster&&!f.geist&&!f.echo&&!f.klein&&!f.wieder&&!f.zwilling&&!f.luegt&&f.wer!='metzger');if(l.length)wuerfel(l).begleiter=true}}
+ if(P.b){const l=N.cases.filter(f=>!f.monster&&!f.geist&&!f.echo&&!f.klein&&!f.wieder&&!f.zwilling&&!f.luegt&&f.wer!='metzger'&&f.wer!='anselm');if(l.length)wuerfel(l).begleiter=true}}
 function begleiterZeigen(){const n=K?.begleiter?Math.max(1,Math.min(5,1+K.gestellt.filter(k=>k!='hand').length-S.perks.includes('schild'))):0,b=$('#begleiter');if(b)b.className='teil b'+n}
 function begleiterSchritt(){const n=K.gestellt.filter(k=>k!='hand').length;begleiterZeigen();const mehr=+S.perks.includes('schild');if(n>=5+mehr){K.geholt=true;MUSIK.grusel(1,.5);setTimeout(()=>K?.ok&&!K.fertig&&K.ok(),ruhig?50:900);return}const t=BEGLEITER[Math.max(n>1?2:0,n-mehr)];if(t){hinweis(satz(t,seins(K.wer)));MUSIK.grusel([0,.2,.4,.7,.95][Math.min(4,n)],1.5);if(S.katze)katze('buckel')}}
 async function nacht(){
@@ -841,7 +842,7 @@ function fensterKlick(){if(S.n>=6){if(!N.laden){ladenZu();if(K&&K.phase=='verhoe
 
 /* ---------- Ein Kunde ---------- */
 const maxFragen=()=>6+(S.perks.includes('tee')?1:0)+(N?.bonus||0)+(K?.mehr||0);
-const uebrig=()=>maxFragen()-K.gestellt.length-K.extra;
+const uebrig=()=>maxFragen()-K.gestellt.filter(k=>!frei_(k)).length-K.extra;
 // Es trifft am liebsten Leute, die man schon kennt.
 const opferWahl=l=>{const k=l.filter(w=>S.kartei[w]);return wuerfel(k.length?k:l)};
 async function kunde(f,nr){
@@ -1000,13 +1001,23 @@ function tipp(){
  return'Heidi: Passen die Antworten? Dann aushändigen. Zwei klare Fehler? Dann ablehnen. Und wenn die Beschreibung zu nichts passt: Haben wir nicht.';
 }
 function fragen(){const duz=duzt(K.wer),F=formen(K.ding),d=DINGE[K.ding],h=K.halt&&K.halt.ding==K.ding?K.halt:null,l=[['look',`Wie sieht ${F.er} aus?`]];if(!d.klein)l.push(['makel','Gibt es irgendwelche Makel?']);
- if((K.gesehen||BEHAELTER[K.ding])&&!d.klein)l.push(['spezial',duz&&K.ding=='buch'?'Was benutzt du als Lesezeichen?':INHALTFRAGE[K.ding]]);l.push(['ort',`Wo ${duz?'hast du':'haben Sie'} ${F.ihn} verloren?`],['zeit','Wann war das?']);if(S.n>=3)l.push(['plausch',K.pl]);if(K.fo)l.push(['ohne',K.fo]);
+ if((K.gesehen||BEHAELTER[K.ding])&&!d.klein)l.push(['spezial',duz&&K.ding=='buch'?'Was benutzt du als Lesezeichen?':INHALTFRAGE[K.ding]]);l.push(['ort',`Wo ${duz?'hast du':'haben Sie'} ${F.ihn} verloren?`],['zeit','Wann war das?']);if(S.n>=3)l.push(['plausch',K.pl]);if(K.fo)l.push(['ohne',K.fo]);if(seherin()&&K.gestellt.includes('plausch'))l.push(...SEHERIN.fragen);
  if(K.wieder)l.push(['beweis',duz?'Hast du einen Beweis?':'Haben Sie einen Beweis?']);if(h)h.mark.forEach(i=>l.push([(h.doppel?'v':'m')+i,`${h.makel[i].obs} Woher kommt das?`]));
  if(N.kamera&&!K.gefilmt)l.push(['x_kam','Kamera ansehen']);if(N.kaffee)l.push(['x_kaffee','Kaffee anbieten']);if(N.spiegel)l.push(['x_spiegel','In den Spiegel schauen']);if(N.brandt)l.push(['x_brandt','Kommissarin Brandt anrufen']);
  // Jede Frage behält ihren Platz. Neue kommen hinten dran, gestellte werden nur abgehakt.
  K.plaetze??=[];for(const x of l)if(!K.plaetze.some(y=>y[0]==x[0]))K.plaetze.push(x);return K.plaetze}
 function beweisfoto(){const d=DINGE[K.ding],m=d.makel[0];$('#beweis')?.remove();haupt.insertAdjacentHTML('beforeend',`<div id="beweis" role="button" tabindex="0" aria-label="Foto schließen"><div><i>${bild(K.wer+'_froh')}</i><b>${dingBild(K.ding,K.farbe)}<span>${makelSvg({makel:[m],mark:[]})}</span></b></div></div>`);$('#beweis').onclick=()=>$('#beweis').remove()}
-function antwort(k){const T=TEXTE[K.echo&&K.vor||K.wer];
+// Madame Rosalba konnte zu Lebzeiten nur raten. Ihr Geist sieht wirklich, was kommt. Die Fragen danach kosten nichts.
+const seherin=()=>!!K?.geist&&K.wer=='rosalba',frei_=k=>/^w\d/.test(k);
+function sehen(k){const l=N.cases.slice(N.i+1).filter(f=>!f.klein),nm=a=>a.map(f=>namn(f.wer)),und=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' und '+a.at(-1),X=SEHERIN;
+ const fest=S.n==9&&N.i<=1&&N.cases.length>2?X.unsichtbar:S.n==17&&N.i<=1&&N.cases.length>2?X.zwei:S.n==10?X.spiegel:S.n==NAECHTE?X.vogt:'';
+ const boese=nm(l.filter(f=>!f.geist&&(f.monster||f.echo))),geist=nm(l.filter(f=>f.geist)),luege=nm(l.filter(f=>f.luegt&&!f.monster&&!f.echo));
+ if(k=='plausch')return boese.length||geist.length||fest?X.nein:X.ja;
+ if(k=='w1')return[boese.length?satz(X.boese[+(boese.length>1)],{x:und(boese)}):'',geist.length?satz(X.geist,{x:und(geist)}):'',fest].filter(Boolean).join(' ')||X.keiner;
+ if(k=='w2')return luege.length?satz(X.luege,{x:und(luege)}):X.ehrlich;
+ if(k=='w3'){if(!S.prophezeit){const m=mische(STAMM.filter(w=>gefaehrdet(w)&&!offenes().includes(w)&&(S.kartei[w]?.besuche||!AB[w])));S.prophezeit=m[0]||''}return S.prophezeit?satz(X.naechster,{n:PERSONEN[S.prophezeit].name,ihm:ihm(S.prophezeit)}):X.niemand}
+ return S.ziel>1?X.ich[0]:S.durch>2?X.ich[1]:satz(X.ich[2],{x:NAECHTE-S.n>1?`noch ${NAECHTE-S.n} Nächte`:NAECHTE-S.n?'noch eine Nacht':'heute zum letzten Mal'})}
+function antwort(k){if(seherin()&&(k=='plausch'||frei_(k)))return[sehen(k),0];const T=TEXTE[K.echo&&K.vor||K.wer];
  if(k=='beweis')return K.luegt?[zieh(T.ohne),1]:[zieh(T.beweis),0]; // [Text, gelogen]
  if(k[0]=='v')return K.luegt?[zieh(T.alt),1]:[satz(zieh(T.nicht),formen(K.ding)),0];
  return[K.A[k],K.lug?.[k]]}
@@ -1019,7 +1030,7 @@ const hoch=()=>innerHeight>=innerWidth;
 addEventListener('resize',()=>{if(K&&K.phase=='verhoer'&&!K.fertig&&$('#panel.verhoer'))panel()});
 function panel(){
  if(!K||K.phase!='verhoer'||K.fertig)return;const u=uebrig(),T=tipp(),h=K.halt,passt=h&&h.ding==K.ding,y=$('#panel .p-fragen')?.scrollTop||0,tot=TOTWORT(),nah=K.sicht!='raum',offen=hoch()&&!nah||!!K.fragenauf;K.frei??=performance.now()+350;
- const extra=k=>k[0]=='x'&&!{x_kam:N.kamera&&!K.gefilmt,x_kaffee:N.kaffee,x_spiegel:N.spiegel,x_brandt:N.brandt}[k],knopf=([k,q])=>K.gestellt.includes(k)?`<button class="ab" data-w="${k}" aria-label="Schon gefragt: ${q}">${q}</button>`:k[0]=='x'?`<button id="b-${k.slice(2)}" class="neu" ${extra(k)?'disabled':''}>${q}</button>`:`<button data-q="${k}" class="${/^(m\d|v)/.test(k)?'neu':''}" ${u<1?'disabled':''}>${q}</button>`;
+ const extra=k=>k[0]=='x'&&!{x_kam:N.kamera&&!K.gefilmt,x_kaffee:N.kaffee,x_spiegel:N.spiegel,x_brandt:N.brandt}[k],knopf=([k,q])=>K.gestellt.includes(k)?`<button class="ab" data-w="${k}" aria-label="Schon gefragt: ${q}">${q}</button>`:k[0]=='x'?`<button id="b-${k.slice(2)}" class="neu" ${extra(k)?'disabled':''}>${q}</button>`:`<button data-q="${k}" class="${/^(m\d|v|w\d)/.test(k)?'neu':''}" ${u<1&&!frei_(k)?'disabled':''}>${q}</button>`;
  const F=fragen(),neu=(K.gezeigt||0)<F.length&&!!K.gezeigt,taste=(id,bild_,text,kl='',an='')=>`<button id="${id}" class="taste ${kl}" ${an}><i>${knopfBild(bild_)}</i><span>${text}</span></button>`;
  $('#panel').className=`verhoer${offen?' offen':''}${nah?' beitruhe':''}`;
  $('#panel').innerHTML=`<div class="p-gesucht"><span>Gesucht:</span><strong>${DINGE[K.ding].name}</strong></div>
@@ -1056,7 +1067,7 @@ function notizblock(){const alt=$('#buch .blatt'),y=alt?.scrollTop||0,gleich=alt
  if(gleich==blatt)$('#buch .blatt').scrollTop=y;$('#b-buchzu').onclick=()=>{$('#buch')?.remove();panel()};$('#buch').querySelectorAll('[data-blatt]').forEach(b=>b.onclick=()=>{blatt=b.dataset.blatt;piep(560,.05);notizblock()})}
 // Einmal pro Nacht: Im Spiegel sieht man, wer wirklich vor einem steht.
 function spiegelblick(){N.spiegel=false;const w=K.wer,m=K.monster||K.echo,g=K.geist;piep(1568,.6,.04,'sine');if(m)MUSIK.grusel(.8,1.5);haupt.insertAdjacentHTML('beforeend',`<div id="spiegel" role="button" tabindex="0" aria-label="Spiegel weglegen"><div class="glas"><i>${g?'':echt(w)?`<img src="${pfad(w,m?'seltsam':'steht',ohneWas(w))}" alt="">`:bild(w+(m?'_seltsam':'_steht'))}</i></div></div>`);$('#spiegel').onclick=()=>{$('#spiegel')?.remove();if(m)MUSIK.normal(4)};K.log.push(['Handspiegel',g?'Im Spiegel ist niemand. Nur der leere Laden.':m?`Das Spiegelbild von ${namn(w)} lächelt. ${PERSONEN[w].name} lächelt nicht.`:'Ein ganz normales Spiegelbild.']);if(m)S.wissen=true;panel()}
-function frage(k){const q=fragen().find(x=>x[0]==k);if(!q||K.gestellt.includes(k)||uebrig()<1)return;K.antw??={};const P=PERSONEN[K.wer];let[a,lug]=antwort(k);K.gestellt.push(k);
+function frage(k){const q=fragen().find(x=>x[0]==k);if(!q||K.gestellt.includes(k)||uebrig()<1&&!frei_(k))return;K.antw??={};const P=PERSONEN[K.wer];let[a,lug]=antwort(k);K.gestellt.push(k);
  const x=S.n<3?.8:.55,W=WESEN[K.wer]||{grund:'',w:0,doppel:''};
  N.miene=K.monster?(W.doppel&&chance(.45)?W.doppel:chance(.3)?'froh':''):lug&&chance(x)&&W.grund!='nervoes'?(/^(m|v)\d/.test(k)?'ertappt':'nervoes'):chance(W.w)?W.grund:K.wer!='albrecht'&&!lug&&!K.luegt&&chance(S.n==1?.06:S.n>8?.36:.16)?'nervoes':chance(.3)?'froh':'';
  K.log.push([q[1],a]);K.antw[k]=a;
