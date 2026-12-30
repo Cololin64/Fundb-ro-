@@ -37,7 +37,7 @@ TEXTE.metzger={
  genau:['Am {t} um {s} Uhr und vier Minuten. Da hat er aufgehört zu zappeln.','{T}, {s} Uhr elf. Es wurde gerade ruhig.']};
 EHRLICHWEG.metzger=TEXTE.metzger.weg;
 ABSCHLUSS.metzger={
- wozu:{h:[WOZU.saege.metzger],b:['Zum Sägen.'],m:['Er passt sonst nicht in die Truhe.','Zum Teilen. Teilen ist etwas Schönes, sagt man.']},
+ wozu:{h:[WOZU.saege.metzger],b:['Zum Sägen.'],m:['Er passt sonst nicht in die Schublade.','Zum Teilen. Teilen ist etwas Schönes, sagt man.']},
  gemerkt:{h:['Kühlhaus auf, Haken leer. Da wird dir kalt, auch ohne Kühlhaus.'],b:['Einfach so.'],m:['Es ging auf einmal nicht mehr weiter. Mitten im Knie.']},
  heute:{h:['Schlafen bis vier. Dann Wurst.','Schürze waschen. Die Leute im Bus gucken schon.'],b:['Nichts.'],m:['Aufräumen. Es liegt noch überall etwas.','Ich habe noch jemanden da.']},
  suchen:{h:['Beim Kollegen in der Weststadt. Der leiht mir eine, aber dann redet er ein Jahr davon.'],b:['Woanders.'],m:['Muss ich nicht. Es geht auch mit Geduld.']},
@@ -128,16 +128,16 @@ const EREIGNIS_TEXTE={
   richtig:['Ja. Das ist meins. Es passt noch.','Danke. Sie sind der Erste, der hinsieht.'],falsch1:'Das ist nicht von mir. Das ist von dem anderen. Einmal dürfen Sie sich irren.',
   luege:['Sie lügen. Ich kann es hören. Ein bisschen.','Dann suche ich bei Ihnen zu Hause. Sie schlafen ja so fest.'],leer:'Nein. Hier riecht es auch nicht nach mir. Entschuldigen Sie die Störung.'}
 };
-/* Etwas in der Truhe (ab Nacht 8) */
-const TRUHE=['','In der Truhe hat sich etwas bewegt.','Die Truhe klappert. Der Deckel hebt sich einen Fingerbreit.','Aus dem Spalt schauen vier Finger. Der Deckel geht auf.'];
+/* Etwas in der Schublade (ab Nacht 8) */
+const TRUHE=['','In der Schublade hat sich etwas bewegt.','Die Schublade klappert. Sie schiebt sich von selbst einen Fingerbreit auf.','Aus dem Spalt schauen vier Finger. Die Schublade geht auf.'];
 Object.assign(ENDEN,{
- truhe:{t:'Fundsache Nummer 43',x:['Der Deckel ging auf, ganz langsam, und eine sehr lange Hand hat Sie am Ärmel genommen. Nicht grob. Eher so, wie man etwas zurücklegt.','Am nächsten Abend schaut jemand Neues in die Truhe. Zwischen Koffer und Regenschirm liegt ein Namensschild. Es ist noch warm.'],k:'Wenn die Truhe klappert: Deckel zudrücken. Auch wenn es eine Frage kostet.'},
+ truhe:{t:'Fundsache Nummer 43',x:['Die Schublade ging auf, ganz langsam, und eine sehr lange Hand hat Sie am Ärmel genommen. Nicht grob. Eher so, wie man etwas zurücklegt.','Am nächsten Abend schaut jemand Neues in die Schublade. Zwischen Koffer und Regenschirm liegt ein Namensschild. Es ist noch warm.'],k:'Wenn die Schublade klappert: Hände weg. Auch wenn es eine Frage kostet.'},
  totengast:{t:'Nachruf',x:['Sie haben einem Toten seine Sachen gegeben. Jetzt hat er alles, was er braucht. Fast alles.','Er nimmt Ihre Hand, als wollte er sich bedanken. Seine ist kalt, und er lässt nicht mehr los. In der Zeitung von morgen stehen Sie schon drin.'],k:'Der Aushang, die Mails, das Fundstück: Man konnte wissen, wer tot ist. Tragen Sie es in die Spurenakte ein.'},
- ersatzteil:{t:'Ersatzteil',x:['„Auch nicht meins“, sagt er. „Aber Ihres würde passen.“ Er hat recht.','Olga findet am Morgen ein sehr ordentliches Büro. In der Blechdose liegt etwas Neues. Sie macht den Deckel wieder zu und kündigt.'],k:'Hören Sie genau hin, was ihm fehlt. Beim zweiten Fehler bedient er sich selbst.'}
+ ersatzteil:{t:'Ersatzteil',x:['„Auch nicht meins“, sagt er. „Aber Ihres würde passen.“ Er hat recht.','Olga findet am Morgen ein sehr ordentliches Büro. In der Blechdose liegt etwas Neues. Sie macht die Schublade wieder zu und kündigt.'],k:'Hören Sie genau hin, was ihm fehlt. Beim zweiten Fehler bedient er sich selbst.'}
 });
-ENDEN.feierabend.x[1]=ENDEN.feierabend.x[1].replace('Sie schließen das Fenster','Die Truhe ist leer und bleibt es heute auch. Sie schließen das Fenster');
+ENDEN.feierabend.x[1]=ENDEN.feierabend.x[1].replace('Sie schließen das Fenster','Die Schublade ist leer und bleibt es heute auch. Sie schließen das Fenster');
 const AUFREGUNG=['{n} hat sehr laut geschrien.','{n} hat die Polizei gerufen und danach den Pfarrer.','{n} will nie wieder etwas verlieren.'];
-REGELN.push('Was liegen bleibt, <b>liegt morgen noch in der Truhe</b>. Nach ein paar Tagen kommt es ins Lager.');
+REGELN.push('Was liegen bleibt, <b>liegt morgen noch in der Schublade</b>. Nach ein paar Tagen kommt es ins Lager.');
 const ICON_NEU={akte:r(14,12,72,78,'#c9a26a',4)+r(24,20,52,62,'#fff6de',2)+c(44,44,13,'#cfe6f2')+p('M54 54L68 70','none','stroke-width="7"')+p('M32 28H66M32 72H48','none','stroke-width="3"')};
 
 // Verfall der Toten: drei Schichten je Gesicht, erzeugt von verfall.py

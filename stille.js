@@ -39,7 +39,7 @@ TEILE.push(R=>{const{$,ruhig}=R,W=Math.random,drauf=(ziel,html,ms)=>{const z=$(z
   vorbei:{ab:3,geht:offen,f(){const b=['regen','gewitter','schnee'].includes(WETTER[R.S.n]),halt=R.S.n>8&&W()<.4;drauf('#fenster .draussen',`<i class="gaenger ${halt?'haelt':''} ${W()<.5?'zurueck_':''}">${STILLBILD[b?'schirm':'mensch']}</i>`,15e3)}},
   murmel:{ab:3,f(){drauf('#welt','<i class="murmel"></i>',5200);[600,1400,2300,3300].forEach(t=>setTimeout(()=>R.piep(1900-t*.1,.03,.012,'triangle'),t));setTimeout(()=>MUSIK.klopf(.05),4300)}},
   motte:{ab:4,geht:()=>R.S.lampe&&!R.N?.dunkel,f(){motten(88,61,R.S.n>13?5:R.S.n>8?2:1)}},
-  truhe:{ab:5,f(){const t=$('#truhe');if(!t||t.classList.contains('rumpelt'))return;t.classList.add('lugt');MUSIK.knarz(.02);setTimeout(()=>t.classList.remove('lugt'),1900)}},
+  truhe:{ab:5,f(){const t=$('#b-truhe');if(!t||t.classList.contains('rumpelt'))return;t.classList.add('lugt');MUSIK.knarz(.02);setTimeout(()=>t.classList.remove('lugt'),1900)}},
   scheibe:{ab:5,geht:offen,f(){drauf('#fenster .draussen',`<div class="hauch">${STILLBILD[R.S.n>10&&W()<.5?'zeit':'laechel']}</div>`,11e3);MUSIK.atem(-.7,.03)}},
   lichter:{ab:6,geht:offen,f(){kurz('alleAus',3600,()=>{R.N.alleAus=1;himmelNeu();R.piep(70,.5,.05,'sine')},()=>{R.N.alleAus=0;himmelNeu()})}},
   schritte:{ab:6,f:schritte},

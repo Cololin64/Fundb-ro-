@@ -5,7 +5,7 @@ const LUECKE={blum:['Da war noch etwas, aber es will mir nicht einfallen.','Mehr
 const BAR=['geldschein','muenzen'];
 const MARKT={name:'Trödelbucht',ich:'nachtschicht_fund',
  lob:['Schnelle Lieferung, alles super!','Wie beschrieben. Gerne wieder.','Meine Oma hatte so was auch!','Top. Woher haben Sie das eigentlich?','Passt perfekt in meine Sammlung.','Riecht ein bisschen nach Keller, sonst toll.','Günstiger als im Laden. Danke!','Hatte ich mir kleiner vorgestellt. Trotzdem fünf Sterne.'],
- seltsam:['War noch warm.','Danke. Ich wohne ganz in Ihrer Nähe.','Schön, dass es wieder da ist.','Das lag doch in der Truhe. Links unten.']};
+ seltsam:['War noch warm.','Danke. Ich wohne ganz in Ihrer Nähe.','Schön, dass es wieder da ist.','Das lag doch in der Schublade. Links unten.']};
 // Der Besitzer findet sein Stück im Netz wieder.
 const AERGER={
  blum:{fehlt:['Guten Abend noch einmal. Zu Hause fiel mir auf, dass etwas fehlt: {n}. Lag das vielleicht noch hier?','Es ist mir unangenehm. Aber es war nicht alles drin. Ich vermisse {a}.','Verzeihung, ich muss noch einmal stören. Haben Sie zufällig {a} gefunden?'],zurueck:['Ausgezeichnet. Dann habe ich mich also nicht geirrt.','Ich danke Ihnen. Jetzt ist alles wieder beisammen.'],

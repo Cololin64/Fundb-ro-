@@ -17,7 +17,7 @@ PLATZ.klein_erb_niklas=()=>svg(100,100,KRAMBILD.erb_niklas);
 
 /* ---------- Ablehnen, aber falsch ---------- */
 const ZORN={
- luege:['Doch. Es liegt in Ihrer Truhe. Ich kann es von hier hören.','Sie lügen. Ich weiß genau, wie das klingt.','Nicht da? Ich habe vorhin noch hineingesehen.'],
+ luege:['Doch. Es liegt in Ihrer Schublade. Ich kann es von hier hören.','Sie lügen. Ich weiß genau, wie das klingt.','Nicht da? Ich habe vorhin noch hineingesehen.'],
  grund:['Nein? Sie haben mir gar keinen Grund genannt.','Warum nicht? Es hat doch alles gestimmt.','Nein ist kein Grund. Nein ist nur ein Geräusch.'],
  folgt:['{Er} geht hinaus und biegt ab. In die Richtung, in der Sie wohnen.','Draußen bleibt {er} kurz stehen. Dann nimmt {er} Ihren Heimweg.','{Er} geht. Unter der Laterne dreht {er} sich um und winkt. Dann geht {er} zu Ihrer Straße.']};
 // Die Uhrzeit war falsch, das ist ein Grund. An Regeln halten sie sich.

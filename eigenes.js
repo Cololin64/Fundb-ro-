@@ -1,7 +1,7 @@
 /* Eigene Ideen für die späten Nächte (29.12.2026). Der Ablauf steckt in spiel.js.
    Protokoll  (ab 5)  : Zum Feierabend fragt das Schichtprotokoll, was heute anders war. Wer aufpasst, ist morgen wacher.
    Lichter            : Jeder erlöste Geist lässt zu Hause ein kleines Licht am Fenster. Ab drei bleibt das Fenster nachts zu.
-   Anfrage    (ab 4)  : Jemand ruft an und fragt, ob etwas in der Truhe liegt. Nachsehen geht nicht, man muss es wissen.
+   Anfrage    (ab 4)  : Jemand ruft an und fragt, ob etwas in der Schublade liegt. Nachsehen geht nicht, man muss es wissen.
    Vorgelesen (ab 9)  : Jemand kennt, was man selbst in die Notizen am PC getippt hat.
    Keller     (ab 13) : Drei Abzweigungen im Dunkeln. Man hört und sieht (Atemwolke), auf welcher Seite etwas atmet.
    Traum      (15)    : Rollentausch. Diesmal steht man selbst vor dem Tresen und wird befragt.
@@ -14,7 +14,7 @@ const PROTOKOLL={frage:'Schichtprotokoll, letzte Zeile: Was war heute anders als
  wach:'Sie sind heute hellwach: eine Frage mehr pro Kunde.'};
 const LICHTTEXT=n=>n==1?'Auf dem Fensterbrett ist ein kleines Licht. Keine Kerze. Es ist einfach da.':n==2?'Zwei kleine Lichter am Fenster. Sie flackern nicht.':`${['','','','Drei','Vier','Fünf','Sechs','Sieben','Acht'][n]||'Viele'} kleine Lichter am Fenster. Seit sie da sind, ist es nachts zu geblieben.`;
 const LICHTSCHUTZ='Draußen an der Scheibe sind frische Abdrücke. Weiter ist nichts gekommen. Die Lichter am Fenster brennen noch.';
-const ANFRAGE={an:['„Guten Abend. Ist bei Ihnen zufällig {ein} abgegeben worden?“','„Hallo? Nur ganz kurz: Haben Sie {ein} da?“','„Fundbüro? Gut. Ich suche {ein}. Liegt so etwas gerade in Ihrer Truhe?“'],
+const ANFRAGE={an:['„Guten Abend. Ist bei Ihnen zufällig {ein} abgegeben worden?“','„Hallo? Nur ganz kurz: Haben Sie {ein} da?“','„Fundbüro? Gut. Ich suche {ein}. Liegt so etwas gerade in Ihrer Schublade?“'],
  ja:'Ja, das liegt hier',nein:'Nein, leider nicht',richtig:['„Das ging ja schnell. Sie haben ja alles im Kopf! Ich lasse Ihnen fünf Euro zukommen.“','„Danke. Endlich mal jemand, der weiß, was er sagt.“ Am nächsten Morgen liegen fünf Euro im Briefkasten.'],falsch:['„Komisch. Ihre Chefin hat mir gerade das Gegenteil gesagt.“','„Hm. Sie klingen nicht sicher. Ich rufe lieber noch mal an, wenn jemand anderes da ist.“'],
  selbst:['„Guten Abend. Ist bei Ihnen jemand abgegeben worden? Ungefähr so groß wie Sie. Arbeitet nachts.“ Die Stimme ist Ihre.','„Gut. Dann hole ich ihn nachher ab. Ich habe ja die Adresse.“','„Schade. Dann suche ich weiter. Ich bin ganz in der Nähe.“']};
 const VORGELESEN=t=>['Ich habe nichts verloren. Ich habe etwas gelesen.',`Sie haben geschrieben: „${t}“`,'Das ist hübsch. Aber schreiben Sie so etwas nicht auf. Lesen kann ich auch.'];
@@ -30,7 +30,7 @@ const TRAUM={an:['Guten Abend. Fundbüro Sonnenschein. Sie stehen heute auf der 
  aus:'Haben wir nicht.',wach:'Sie heben den Kopf vom Tresen. Auf Ihrer Wange ist der Abdruck vom Notizblock. Draußen klingelt der erste Kunde.',
  mail:(was,uhr)=>({v:'nachtschicht_fund',b:'Ihre Verlustmeldung',t:`<p>Wir haben Ihre Angaben aufgenommen.</p><p>Verloren: <b>${was}</b><br>Uhrzeit: <b>${uhr}</b></p><p>Falls es jemand abgibt, melden wir uns. Falls Sie jemand abgibt, auch.</p>`})};
 const ZWEI={an:'Die Tür geht auf. Die Glocke klingelt nur einmal. Aber es kommen zwei herein. {n} und {n}.',beide:['Das ist meins.','Nein. Das ist meins.'],
- zettel:'In der Truhe liegt {ein}. Auf dem Zettel steht: {o}, {t}, {s} Uhr. Beide wollen es haben.',
+ zettel:'In der Schublade liegt {ein}. Auf dem Zettel steht: {o}, {t}, {s} Uhr. Beide wollen es haben.',
  fragen:[['Wer von Ihnen ist echt?',{g:'Ich. Glaube ich.',m:'Ich. Das sehen Sie doch.'}],['Wo ging es verloren?',{g:'Da war Nebel. Mehr weiß ich nicht.',m:'{O}. Drei Schritte vom Eingang, links.'}],['An welchem Tag?',{g:'Der Tag ist mir weggerutscht.',m:'Am {t}. Da gibt es keinen Zweifel.'}],['Wie viel Uhr war es?',{g:'{S} Uhr. Auf die Minute. Seitdem ist es immer {s} Uhr.',m:'Spät. Oder früh. Gegen {f} Uhr?'}]],
  gut:'Der andere sieht zu, wie es hell wird. Dann legt er das geliehene Gesicht ab wie einen nassen Mantel und geht rückwärts hinaus.',
  schlecht:'Der andere sagt nichts mehr. Er hat nur auf Ihre Hände gesehen, bis zuletzt.',keinem:'Beide gehen. Der eine dreht sich an der Tür noch einmal um. Der andere muss sich dafür nicht umdrehen.'};
@@ -44,7 +44,7 @@ Object.assign(PERKS,{salz:{name:'Ein Sack Streusalz',preis:35,ab:11,text:'Einmal
 // g = ein Toter, der sein Stück will (weiß nur die Uhrzeit), m = etwas anderes (weiß alles, nur nicht die Uhrzeit)
 const UNSICHTBAR={an:'Die Tür geht auf und wieder zu. Die Dielen knarren bis zum Tresen. Dort hört es auf.',
  hallo:['Guten Abend. Bin ich dran?','Mir fehlt {mein}.'],
- zettel:'Vor dem Tresen steht niemand. In der Truhe liegt {ein}. Auf dem Zettel steht: {o}, {t}, {s} Uhr.',
+ zettel:'Vor dem Tresen steht niemand. In der Schublade liegt {ein}. Auf dem Zettel steht: {o}, {t}, {s} Uhr.',
  fragen:[['Wo stehen Sie?',{g:'Hier. Ich habe gewinkt. Entschuldigung, ich dachte, das sieht man.',m:'Direkt vor Ihnen. Jetzt neben Ihnen. Jetzt wieder vor Ihnen.'}],['Wo ging {er} verloren?',{g:'Es war draußen. Mehr ist davon nicht übrig.',m:'{O}. Ich war dabei.'}],['An welchem Tag?',{g:'Den Tag habe ich nicht mehr. Der ist mir auch verloren gegangen.',m:'Am {t}. Schreiben Sie das ruhig auf.'}],['Wie viel Uhr war es?',{g:'{S} Uhr. Da bin ich mir sicher. Danach kam keine Uhrzeit mehr.',m:'Gegen {f} Uhr. Oder später. Was steht denn auf Ihrem Zettel?'}]],
  legen:'{Den} auf den Tresen legen',nein:'„Hier ist niemand.“',
  gutG:['Danke. Sie sind der Erste, der mir geantwortet hat.','Als Sie wieder hinsehen, ist der Tresen leer. Neben der Lampe liegt ein Zehnmarkschein. Er ist noch warm.'],

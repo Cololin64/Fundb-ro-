@@ -63,7 +63,6 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .zwei #nah,#buch{left:57%;right:16px;top:calc(var(--kopf) + 128px);bottom:calc(var(--u) + var(--dock) + 12px)}
 .zwei #nah{inset-block:calc(var(--kopf) + 128px) calc(var(--u) + var(--dock) + 12px);display:block;background:#24523f;border:4px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 8px 0 rgba(20,10,26,.4)}
 .zwei #nah[hidden]{display:none}.zwei #nah::before{display:none}#nah .rechts{position:absolute!important;inset:0;border:0!important}
-@media(min-aspect-ratio:1/1){.nah #kunde,.nah #haende{translate:-33% 0}}
 #fund{display:flex;flex-direction:column;gap:5px;align-items:flex-start}#objekt #b-woher{position:static;flex:none;background:#cdeee8;min-height:40px;padding:4px 12px;font-size:15px;pointer-events:auto}
 #kiste #b-truhezu{position:absolute;right:2%;top:2%;width:auto!important;aspect-ratio:auto!important;background:#fffaf0;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);padding:6px 14px;min-height:42px;font-size:15px;border-radius:12px;z-index:4}#kiste #b-truhezu:hover{scale:1}
 .schild,#fund{font-size:16px}#objekt button,#innen>button,#dose #b-zurueck{font-size:16px;padding:8px 18px}
@@ -147,7 +146,6 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 #welt.rettung{filter:brightness(1.5) sepia(.4)}#welt{transition:filter .5s}
 #begleiter{left:47%;width:30%;aspect-ratio:2/3;bottom:14%;z-index:3;pointer-events:none;opacity:0;transform-origin:50% 100%;transition:opacity 1.6s,transform 1.6s,translate 1.6s}#begleiter :is(img,svg){width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:brightness(.18)}
 #begleiter.b1{opacity:.28;transform:scale(.8);translate:22% 0}#begleiter.b2{opacity:.55;transform:scale(.9);translate:18% 0}#begleiter.b3{opacity:.75;transform:scale(1);translate:13% 0}#begleiter.b4{opacity:.9;transform:scale(1.08);translate:8% 0}#begleiter.b5{opacity:1;transform:scale(1.16);translate:2% 0}
-@media(min-aspect-ratio:1/1){.nah #begleiter{translate:-20% 0}}
 #fleck{left:33%;bottom:17.5%;width:17%;z-index:6;pointer-events:none}
 .aushang.ich b{color:#8c1f2a}#plakat .kopfbild svg,.aushang.ich svg{width:100%;height:100%}
 #stand .kreuz{width:20px;height:20px;display:inline-block}#stand .kreuz svg{display:block}

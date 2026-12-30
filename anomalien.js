@@ -12,7 +12,7 @@ const ANOTEXT={uhr:['Sie sehen zur Uhr. Sie geht ganz normal. Jetzt, wo Sie hins
 // Zeilen im eigenen Notizblock, die man nicht geschrieben hat
 const FREMDEZEILE=['dreh dich nicht um','der stift ist warm. merkst du das','du fragst immer das falsche','ich habe auch mal hier gearbeitet','frag mich','noch sieben. dann du','warum schreibst du mit links'];
 const KOPFZEILE=n=>[`Nacht ${n} von ${n}`,'Nacht 0','Bleiben Sie','Ihre letzte Nacht'];
-const KNOPFTEXT={'b-nein':'Hereinlassen','b-nicht':'Hinter Ihnen','b-truhe':'Hineinlegen','b-ja':'Sich ausliefern'};
+const KNOPFTEXT={'b-nein':'Hereinlassen','b-nicht':'Hinter Ihnen','b-truhe':'Hineinlegen','b-stempel':'Nicht öffnen','b-ja':'Sich ausliefern'};
 // Das Bild an der Wand. Es zeigt dieses Büro, von hinten. Jede Nacht dreht sich die Person ein Stück weiter um. Am Ende ist der Stuhl leer.
 const WANDBILD=s=>{const k=['',p('M34 40Q34 24 50 24Q66 24 66 40V52Q58 60 50 60Q42 60 34 52Z','#2f2440'),
   p('M34 40Q34 24 50 24Q66 24 66 40V52Q58 60 50 60Q42 60 34 52Z','#2f2440')+p('M66 38Q72 40 68 50Q64 56 60 57Q58 46 66 38Z','#e3c3ae'),

@@ -72,7 +72,7 @@ TEILE.push(R=>{
  R.nacht20=async()=>{const L=R.lauf,S=R.S,falsch=R.vogtErsetzt(),k=falsch?'m':'g';R.N.laden=true;R.fensterZeigen();MUSIK.grusel(.7,6);await R.flackern();if(L!=R.lauf)return;$('#panel').innerHTML='<p>Jemand kommt. Die Glocke klingelt nicht.</p>';R.N.stumm=true;await R.rein(falsch?'vogtuhr':'vogt');R.N.stumm=false;
   for(const x of V.auftritt){await redet('vogt',x,'…');if(L!=R.lauf)return}
   const offen=Object.values(V.fragen);let n=3,nein=0;
-  for(;;){const O=[...(n?offen.map(f=>f[0]):[]),'Die Taschenuhr geben','Die bekommen Sie nicht'],p=wahl(O,n?`Noch ${n} ${n==1?'Frage':'Fragen'}. In der Truhe liegt eine goldene Taschenuhr.`:'Keine Fragen mehr. Die Taschenuhr liegt in Ihrer Hand.'),kn=[...document.querySelectorAll('#panel [data-i]')];kn.at(-2).className='geben';kn.at(-1).className='behalten';const i=await p;if(L!=R.lauf)return;
+  for(;;){const O=[...(n?offen.map(f=>f[0]):[]),'Die Taschenuhr geben','Die bekommen Sie nicht'],p=wahl(O,n?`Noch ${n} ${n==1?'Frage':'Fragen'}. In der Schublade liegt eine goldene Taschenuhr.`:'Keine Fragen mehr. Die Taschenuhr liegt in Ihrer Hand.'),kn=[...document.querySelectorAll('#panel [data-i]')];kn.at(-2).className='geben';kn.at(-1).className='behalten';const i=await p;if(L!=R.lauf)return;
    if(i<O.length-2){const[f]=offen.splice(i,1);n--;await redet('vogt',f[1][k],'…',falsch?'':'denkt');if(L!=R.lauf)return;continue}
    const gab=i==O.length-2;
    if(falsch){S.weg='b';if(gab){await redet('vogt',V.gutM[0],'…');if(L!=R.lauf)return;await R.herauskommen();if(L!=R.lauf)return;if(!(S.kreuz?.an&&S.kreuz.n>0))await R.fressen();if(L!=R.lauf)return;if(await R.gefahr('vogt'))return'tot';$('.ausbruch')?.remove();$('#kunde')?.classList.remove('platzt');R.grauen(0);R.N.seltsam=false;await R.weg_()}
