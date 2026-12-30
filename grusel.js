@@ -55,7 +55,7 @@ AERGER.metzger=AERGER.blum;
 // mk = makaber: kommt nur nach Plan, nie zufällig. fund = was man beim Ansehen denkt.
 const MAKABER={
  knochen:{g:'m',w:'Knochen',k:2,mk:1,fund:'Zu groß für ein Huhn. An einem Ende sind gerade Sägespuren.',spur:'Ein Knochen mit geraden Sägespuren lag in einem Fundstück.'},
- finger:{g:'m',w:'Finger mit Ring',k:1,mk:1,fund:'Er ist kalt und sehr sauber. Der Nagel ist frisch geschnitten.',spur:'Ein Finger. Sauber abgetrennt, der Ring sitzt noch.'},
+ finger:{g:'m',w:'Finger mit Ring',k:1,mk:1,fund:'Er ist kalt. Der Nagel ist frisch geschnitten. Der Rest auch.',spur:'Ein Finger. Sauber abgetrennt, der Ring sitzt noch.'},
  ohr:{g:'n',w:'Ohr',k:1,mk:1,fund:'In Zeitungspapier gewickelt. Die Zeitung ist von morgen.',spur:'Ein Ohr, eingewickelt in die Zeitung von morgen.'},
  auge:{g:'n',w:'Auge im Glas',k:1,mk:1,fund:'Man kann das Glas drehen, wie man will. Es sieht Sie trotzdem an.',spur:'Ein Auge im Glas. Es sieht einen an.'}};
 // Das persönliche Stück des Verschwundenen. Der wichtigste Hinweis.
@@ -88,6 +88,7 @@ Object.assign(KRAMBILD,{
  erb_harms:p('M18 52Q12 24 50 20Q88 24 82 52Q50 40 18 52Z','#f4f1ea')+p('M18 50Q50 38 82 50V62Q50 50 18 62Z','#2c3a5e')+p('M16 62Q50 48 84 62Q80 76 66 70Q50 62 34 70Q20 76 16 62Z','#231d30')+c(50,36,8,'#e3b04a')+p('M50 31v10M46 38q4 4 8 0','none','stroke-width="2"')+p('M30 80q-4 8 0 10q4 -2 0 -10M56 78q-4 8 0 10q4 -2 0 -10M74 82q-4 8 0 10q4 -2 0 -10','#8fd8f2','stroke-width="1.6"'),
  erb_ida:`<g transform="rotate(28 50 50)">${[14,27,40,53,66].map((y,i)=>p(`M36 ${y}Q50 ${y+16} 64 ${y}Q68 ${y+12} 50 ${y+18}Q32 ${y+12} 36 ${y}Z`,'#8a4f30')).join('')}${p('M40 84L44 98M50 84V99M60 84L56 98','none','stroke-width="4"')}${p('M38 78H62V86H38Z','#5a7a4a')}${p('M38 82L24 74V92ZM62 82L76 74V92Z','#5a7a4a')}${p('M34 14H66','none','stroke="#5b3520" stroke-width="6"')}</g>`});
 for(const k in MAKABER)PLATZ['klein_'+k]=()=>svg(100,100,KRAMBILD[k]);
+for(const k of['knochen','finger','ohr','auge',...['blum','kern','nico','yildiz','albrecht','pfeiffer','harms','ida'].map(w=>'erb_'+w)])FERTIG.add('klein_'+k); // Collins Bilder, Blut aus blut.py
 const FUNDPLAN={6:'knochen',7:'erb',8:'finger',9:'ohr',10:'auge'};
 
 /* ---------- Der Verschwundene ---------- */

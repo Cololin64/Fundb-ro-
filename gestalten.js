@@ -28,7 +28,7 @@ const HANDSCHLAG={ja:'Die Hand geben',nein:'Lieber nicht',danach:['Sie behalten 
 delete TOTGESAGT.noch;
 
 /* ---------- Was andere über die Toten erzählen ---------- */
-BUSFUNK.weg=['Komisch. {name} stand eben am Straßenrand. Dabei habe ich {ihn} seit Tagen nicht mehr gefahren. {Er} hat nicht mal geblinzelt, als ich vorbeifuhr.','Ich habe eben für {nn} angehalten. {Er} ist nicht eingestiegen. {Er} hat nur gefragt, ob das hier noch die Welt ist. Ich bin weitergefahren.'];
+BUSFUNK.weg=['Komisch. {name}. Stand eben am Straßenrand. Dabei ist da seit Tagen keiner mehr mitgefahren. Nicht mal geblinzelt, als ich vorbeifuhr.','Ich habe eben angehalten. {name}. Ist nicht eingestiegen. Hat nur gefragt, ob das hier noch die Welt ist. Ich bin weitergefahren.'];
 ANRUF.weg=['„Hier ist der Anrufbeantworter von {name}. Ich bin gerade nicht da.“ Dann atmet jemand. Es hat aber hier bei Ihnen geklingelt.','„Guten Abend, wir suchen {nn}. Seit Tagen meldet {er} sich nirgends. Falls {er} bei Ihnen vorbeikommt …“ Die Leitung bricht ab.'];
 BRANDT.tot=['„{n}? Vor Ihnen? {Er} liegt hier bei uns im Keller. In Fach drei. Legen Sie nicht auf. Geben Sie nichts heraus. Und sagen Sie es {ihm} nicht.“'];
 BRANDT.weg=['„Bei {nn} macht seit Tagen niemand auf. Wir waren eben noch mal dort. Wer auch immer da vor Ihnen steht: Fragen Sie nach der Uhrzeit.“'];

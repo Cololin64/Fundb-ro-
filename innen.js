@@ -1,7 +1,7 @@
 // Beliebiges rot/blaues Bild in zwei Farben (Hexwerte) zeigen.
 function gefaerbt(n,H,D){if(ROH[n])try{const key=n+H+D;return`<img src="${farbeMerken(key,()=>umfaerben(ROH[n],H,D))}" alt="" draggable="false">`}catch{delete ROH[n]}
  if(FERTIG.has(n))return bild(n);return PLATZ[n]().replaceAll('#e02020',H).replaceAll('#2040e0',D)}
-const kramBild=t=>GROSS[t.art]?dingBild(t.art,t.farbe):gefaerbt('klein_'+t.art,FARBEN[t.farbe.h][0],FARBEN[t.farbe.d][0]);
+const kramBild=t=>GROSS[t.art]?dingBild(t.art,t.farbe):MAKABER[t.art]?bild('klein_'+t.art):gefaerbt('klein_'+t.art,FARBEN[t.farbe.h][0],FARBEN[t.farbe.d][0]);
 const RITZ={anker:c(50,24,7,'none','stroke-width="6"')+p('M50 31V78M34 42H66M22 60Q26 80 50 80Q74 80 78 60','none','stroke-width="6"'),herz:herzchen(50,50,2.6,'none'),stern:stern(50,52,3.4,'none'),krone:p('M20 72V34L36 52L50 28L64 52L80 34V72Z')};
 // Innenansicht zusammensetzen: leerer Behälter plus Inhalt oder Motiv.
 function innenBild(s){const k=s.ding,H=FARBEN[s.farbe.h][0],D=k=='kanne'?TRANK[s.motiv]:FARBEN[s.farbe.d][0];let h=`<div class="innen-bg">${gefaerbt('leer_'+k,H,D)}</div>`;

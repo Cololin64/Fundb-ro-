@@ -648,8 +648,8 @@ function figurBauen(w,o){const h=(HALS[w]||.25)*100,F=KOPFFORM[w],im=(q,rolle,cl
  return KOERPER.filter(q=>kannK(w,q,o)).map(q=>im(q,'k',GANZ.includes(q)?'':F?koerperSchnitt(w):`inset(${h}% 0 0 0)`)).join('')+KOPF.filter(q=>kann(w,q)).map(q=>im(q,'h',F?kopfSchnitt(w):`inset(0 0 ${100-h-.15}% 0)`)).join('')}
 // Wie weit sich jemand vorbeugt, damit die Hände auf dem Tresen liegen (Unterkante der Hände im Bild, 0 bis 768).
 // Nicht jeder macht es sich am Tresen bequem. Pfeiffer hat es eilig, Ida traut sich nicht.
-const LEHNTGERN={harms:.4,nico:.33,niklas:.33,yildiz:.25,metzger:.3,albrecht:.12,kowalski:.35,fridolin:.2,anselm:.15};
-const HANDUNTEN={nico:614,niklas:609,yildiz:617,albrecht:637,pfeiffer:661,harms:707,ida:718,metzger:647,spiegel:652,kowalski:644,anselm:623,lauenstein:686,fridolin:624},GROSS_={chefin:.87,blum:.96,nico:.96,yildiz:.97,albrecht:.92,paolo:.95,kern:.88,ida:.94,harms:.98,kowalski:.95,nguyen:.93,anselm:.95,lauenstein:.95,rosalba:.94,fridolin:.97,haeberle:.92,huber:.96,mira:.94,kevin:.96};
+const LEHNTGERN={harms:.4,nico:.33,niklas:.33,yildiz:.25,metzger:.3,albrecht:.12,kowalski:.35,fridolin:.2,anselm:.15,huber:.35,kevin:.3,mira:.15,haeberle:.15};
+const HANDUNTEN={kevin:638,mira:624,haeberle:628,huber:665,nico:614,niklas:609,yildiz:617,albrecht:637,pfeiffer:661,harms:707,ida:718,metzger:647,spiegel:652,kowalski:644,anselm:623,lauenstein:686,fridolin:624},GROSS_={chefin:.87,blum:.96,nico:.96,yildiz:.97,albrecht:.92,paolo:.95,kern:.88,ida:.94,harms:.98,kowalski:.95,nguyen:.93,anselm:.95,lauenstein:.95,rosalba:.94,fridolin:.97,haeberle:.92,huber:.96,mira:.94,kevin:.96};
 // Auf breiten Bildschirmen ist oben weniger Platz. Dann werden alle im gleichen Verhältnis kleiner, damit kein Kopf abgeschnitten wird.
 const eng=()=>{const e=$('#welt');if(!e||!e.offsetHeight)return 1;const h=e.offsetHeight;return Math.max(.6,Math.min(1,(.86*h+e.offsetTop-8)/(.728*h)))},groesse=w=>+((GROSS_[w]||1)*eng()).toFixed(3);
 addEventListener('resize',()=>{if(N&&N.fig&&$('#kunde'))figur()});
@@ -688,7 +688,7 @@ async function sprich(name,text,hz=200,haltung){const leih=N?.leih&&K&&name==PER
   if(!lehnt_){N.koerper=haltung&&haltung!='denkt'&&haltung!='gruss'&&kann(N.fig,haltung)?haltung:N.miene=='sauer'&&kann(N.fig,'verschraenkt')?'verschraenkt':K&&!K.fertig&&!N.gelehnt&&chance(LEHNTGERN[N.fig]||0)&&kann(N.fig,'stuetzt')?'stuetzt':wuerfel(['','','redet']);if(N.koerper=='stuetzt'){N.lehnt=wuerfel([1,1,2]);N.gelehnt=true}else N.gelehnt=false}
   N.spricht=true;figur()}
  // Gibt es eine Aufnahme, läuft der Text im Takt der Stimme mit. Sonst piepst es wie immer.
- const geist=dran&&K.geist,falsch=dran&&(K.monster||K.echo)?Math.min(1,.5+.06*Math.max(0,S.n-5)):0,wer=geist?'':leih?STIMMLAGE[leih]&&leih:/^Heidi Heller/.test(name)?STIMMLAGE.heidi&&'heidi':name=='???'?STIMMLAGE.gestalt&&'gestalt':Object.keys(STIMMLAGE).find(w=>wer_(w)?.name==name.replace(' (am Telefon)','')),ton=wer&&tonAn&&!OPT.stumm?await stimme(wer,text,{tief:!!N?.seltsam,falsch}):null;if(id!=abbruch)return;
+ const geist=dran&&K.geist,falsch=dran&&(K.monster||K.echo)?Math.min(1,.5+.06*Math.max(0,S.n-5)):0,wer=geist?'':K?.echo&&[...ECHO.weg,...ECHO.durch,ECHO.tot].includes(text)?STIMMLAGE.gestalt&&'gestalt':leih?STIMMLAGE[leih]&&leih:/^Heidi Heller/.test(name)?STIMMLAGE.heidi&&'heidi':name=='???'?STIMMLAGE.gestalt&&'gestalt':Object.keys(STIMMLAGE).find(w=>wer_(w)?.name==name.replace(' (am Telefon)','')),ton=wer&&tonAn&&!OPT.stumm?await stimme(wer,text,{tief:!!N?.seltsam,falsch}):null;if(id!=abbruch)return;
  const takt=ton?ton.dauer*1000/text.length:0,start=performance.now();
  let fertig=false;b.onclick=()=>fertig=true;
  for(let i=1;i<=text.length&&!fertig;i++){if(id!=abbruch)return;const z=text[i-1];s.textContent=text.slice(0,i);r.textContent=text.slice(i);
@@ -988,7 +988,7 @@ function fragen(){const duz=duzt(K.wer),F=formen(K.ding),d=DINGE[K.ding],h=K.hal
  // Jede Frage behält ihren Platz. Neue kommen hinten dran, gestellte werden nur abgehakt.
  K.plaetze??=[];for(const x of l)if(!K.plaetze.some(y=>y[0]==x[0]))K.plaetze.push(x);return K.plaetze}
 function beweisfoto(){const d=DINGE[K.ding],m=d.makel[0];$('#beweis')?.remove();haupt.insertAdjacentHTML('beforeend',`<div id="beweis" role="button" tabindex="0" aria-label="Foto schließen"><div><i>${bild(K.wer+'_froh')}</i><b>${dingBild(K.ding,K.farbe)}<span>${makelSvg({makel:[m],mark:[]})}</span></b></div></div>`);$('#beweis').onclick=()=>$('#beweis').remove()}
-function antwort(k){const T=TEXTE[K.wer];
+function antwort(k){const T=TEXTE[K.echo&&K.vor||K.wer];
  if(k=='beweis')return K.luegt?[zieh(T.ohne),1]:[zieh(T.beweis),0]; // [Text, gelogen]
  if(k[0]=='v')return K.luegt?[zieh(T.alt),1]:[satz(zieh(T.nicht),formen(K.ding)),0];
  return[K.A[k],K.lug?.[k]]}

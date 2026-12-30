@@ -247,3 +247,11 @@ for(const w of['kern','nico','yildiz','albrecht','niklas']){for(const X of[ABSCH
  for(const k in TEXTE[w])if(Array.isArray(TEXTE[w][k]))TEXTE[w][k]=TEXTE[w][k].slice(0,/^(mdurch|mweg|wegwissen|drohung|durch|weg|alt|nie|neu|ohne|keine|beweis|wieder)$/.test(k)?4:7)}
 // Auch die Gestalten sprechen in Bausteinen.
 BESITZER.da=['Sie haben etwas von mir weggegeben. {Mein}.','Es war meins. {Mein}. Er trägt jetzt mein Gesicht und meine Sachen.','Ich bin den ganzen Weg gelaufen. {Mein}. Ich spüre, dass das nicht mehr hier ist.'];
+// „Das war schon immer so“ gab es bei diesen Leuten nicht als Aufnahme. Darum antworten sie mit Sätzen, die es gibt. Sonst verrät das Piepsen den Lügner.
+for(const[w,l]of Object.entries({blum:['Leider ja. Man gewöhnt sich daran.','Nun ja. Ich wollte das längst richten lassen.','Schön ist das nicht. Aber das stört mich nicht.','Gut, dass Sie fragen. Das ärgert mich bis heute.'],
+ ida:['Oh. Ja. Ich decke das immer mit der Hand ab.','Ja. Das war m-meine Schuld.','Ähm. Ich finde es, ähm, eigentlich schön.'],
+ yildiz:['Leider. Meine Frau zeigt da immer drauf.','Doch. Nach so vielen Kilometern darf das sein.','Leider. War ein dummer Tag.'],
+ albrecht:['Harmlos. Damit kann man leben.','Ist nichts Ernstes. Fragen Sie nicht, wie.','Sieht schlimmer aus, als es ist.'],
+ kowalski:['Ja sicher. Gebraucht is nicht kaputt.','Klar. Dat is Charakter.'],anselm:['Ja, ja. Niemand ist ohne Makel.','Ich gestehe. Das bleibt bitte unter uns.'],
+ rosalba:['Ah, das hast du gesehen. Es kam in einer Dienstagnacht über mich.','Schicksal. Oder ein Unfall.'],huber:['Ja mei. Des ghert zum Lebn dazua.','Host recht. Passt scho.'],
+ mira:['Ja. Dinge dürfen Narben haben.','Hast du gut gesehen. Ich mag das eigentlich.'],nguyen:['Sie haben recht, da ist etwas. Ich habe mich daran gewöhnt.','Ja. Auch schöne Blätter haben Löcher.']}))TEXTE[w].alt=l;
