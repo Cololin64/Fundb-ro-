@@ -2,8 +2,9 @@
    wer schönere Bilder hat, ersetzt einfach die Dateien. Texte stehen kompakt mit | getrennt. ab = erste Nacht, in der jemand auftauchen kann. */
 const _t=s=>s.split('|').map(x=>x.trim());
 const AB={};
+const HANDPOSEN=new Set(['kowalski','anselm','lauenstein','fridolin']); // für diese gibt es Collins Bilder mit allen Posen
 function neuerKunde(w,o){
- PERSONEN[w]={name:o.name,stimme:o.stimme,...(o.du?{du:1}:{}),...(o.w?{w:1}:{})};AB[w]=o.ab;LUEGT[w]=o.luegt;HALS[w]=.264;for(const q of GESICHTER)FERTIG.add(w+'_'+q);
+ PERSONEN[w]={name:o.name,stimme:o.stimme,...(o.du?{du:1}:{}),...(o.w?{w:1}:{})};AB[w]=o.ab;LUEGT[w]=o.luegt;HALS[w]=.264;for(const q of GESICHTER)FERTIG.add(w+'_'+q);if(HANDPOSEN.has(w))for(const q of['denkt','verschraenkt','zuckt','stuetzt'])FERTIG.add(w+'_'+q);
  const T=Object.fromEntries(Object.entries(o.T).map(([k,v])=>[k,_t(v)]));EHRLICHWEG[w]=T.weg;T.weg=T.weg_b;delete T.weg_b;ZEITLOS[w]=T.genau;TEXTE[w]=T;
  for(const[k,v]of Object.entries(o.G)){const l=_t(v);GESCHICHTEN[k][w]=['','',...l.slice(0,4)];WOZU[k][w]=l[4];if(KREIS[k]!=ALLE&&!KREIS[k].includes(w))KREIS[k].push(w)}
  const drei=s=>{const[h,b,m]=s.split('#');return{h:_t(h),b:_t(b),m:_t(m)}};
@@ -42,6 +43,7 @@ neuesDing('handschuh','Handschuh','meinen Handschuh','er','Umstülpen und hinein
  p('M36 78L34 60 14 42Q12 32 22 34L36 44V18Q42 10 46 18V38 12Q52 4 58 12V38 18Q64 10 70 18V42 28Q76 20 82 30V52Q80 68 74 78Z','#e02020')+r(32,76,46,16,'#2040e0',4),
  r(0,0,100,100,'#2040e0')+p('M10 0V100M30 0V100M50 0V100M70 0V100M90 0V100','none','stroke-width="2" opacity=".35"')+r(22,24,56,50,'#f6ecd6',4));
 for(const k of['gebiss','kopfhoerer','gehstock','handschuh'])FERTIG.add('ding_'+k);
+for(const k of['bund','kugel'])FERTIG.add('ding_'+k).add('leer_'+k);
 
 /* ---------- Herr Kowalski, Hausmeister aus dem Pott ---------- */
 neuerKunde('kowalski',{name:'Herr Kowalski',stimme:128,du:1,ab:3,luegt:0,
@@ -494,3 +496,4 @@ O:{m:'Trug ein gelbes Shirt und ein rotes Stirnband.|Nannte jeden Champ.|Blieb z
 erb:{g:'n',w:'rotes Stirnband, steif getrocknet',fund:'Es war nicht immer rot. An einer Stelle ist es noch weiß.',spur:'Ein Stirnband. Rot geworden, nicht rot gekauft.',bild:p('M10 44Q50 20 90 44L88 62Q50 40 12 62Z','#8c1f2a')+p('M12 62Q50 84 88 62L90 46Q50 66 10 46Z','#a02c30')+p('M62 58L80 54L82 64L66 70Z','#efe6da')+p('M24 66V78M34 71V88M46 73V82','none','stroke="#8c1f2a" stroke-width="4"')}});
 
 /* Wer im Kreis dazugekommen ist, steht oben bei G. Mitleid mit dem Kalender: Vor Nacht „ab“ kommt niemand. */
+Object.assign(HALS,{kowalski:.283,lauenstein:.3,fridolin:.312}); // Kopfbild in Mails und Kartei: bis unters Kinn

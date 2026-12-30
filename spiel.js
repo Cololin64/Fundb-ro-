@@ -648,8 +648,8 @@ function figurBauen(w,o){const h=(HALS[w]||.25)*100,F=KOPFFORM[w],im=(q,rolle,cl
  return KOERPER.filter(q=>kannK(w,q,o)).map(q=>im(q,'k',GANZ.includes(q)?'':F?koerperSchnitt(w):`inset(${h}% 0 0 0)`)).join('')+KOPF.filter(q=>kann(w,q)).map(q=>im(q,'h',F?kopfSchnitt(w):`inset(0 0 ${100-h-.15}% 0)`)).join('')}
 // Wie weit sich jemand vorbeugt, damit die Hände auf dem Tresen liegen (Unterkante der Hände im Bild, 0 bis 768).
 // Nicht jeder macht es sich am Tresen bequem. Pfeiffer hat es eilig, Ida traut sich nicht.
-const LEHNTGERN={harms:.4,nico:.33,niklas:.33,yildiz:.25,metzger:.3,albrecht:.12};
-const HANDUNTEN={nico:614,niklas:609,yildiz:617,albrecht:637,pfeiffer:661,harms:707,ida:718,metzger:647,spiegel:652},GROSS_={chefin:.87,blum:.96,nico:.96,yildiz:.97,albrecht:.92,paolo:.95,kern:.88,ida:.94,harms:.98,kowalski:.95,nguyen:.93,anselm:.95,lauenstein:.95,rosalba:.94,fridolin:.97,haeberle:.92,huber:.96,mira:.94,kevin:.96};
+const LEHNTGERN={harms:.4,nico:.33,niklas:.33,yildiz:.25,metzger:.3,albrecht:.12,kowalski:.35,fridolin:.2,anselm:.15};
+const HANDUNTEN={nico:614,niklas:609,yildiz:617,albrecht:637,pfeiffer:661,harms:707,ida:718,metzger:647,spiegel:652,kowalski:644,anselm:623,lauenstein:686,fridolin:624},GROSS_={chefin:.87,blum:.96,nico:.96,yildiz:.97,albrecht:.92,paolo:.95,kern:.88,ida:.94,harms:.98,kowalski:.95,nguyen:.93,anselm:.95,lauenstein:.95,rosalba:.94,fridolin:.97,haeberle:.92,huber:.96,mira:.94,kevin:.96};
 // Auf breiten Bildschirmen ist oben weniger Platz. Dann werden alle im gleichen Verhältnis kleiner, damit kein Kopf abgeschnitten wird.
 const eng=()=>{const e=$('#welt');if(!e||!e.offsetHeight)return 1;const h=e.offsetHeight;return Math.max(.6,Math.min(1,(.86*h+e.offsetTop-8)/(.728*h)))},groesse=w=>+((GROSS_[w]||1)*eng()).toFixed(3);
 addEventListener('resize',()=>{if(N&&N.fig&&$('#kunde'))figur()});
