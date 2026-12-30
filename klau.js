@@ -19,7 +19,7 @@ const AERGER={
  nico:{fehlt:['Yo, ich noch mal. Da hat was gefehlt. {N}. Liegt das noch bei euch?','Hey. War nicht alles drin. Ich such noch {a}.','Bro, ich hab zu Hause geguckt und da fehlt was: {n}. Hast du was gesehen?'],zurueck:['Yes! Ehrenmann.','Ah, nice. Hab schon gedacht, ich spinne.'],
   da:['Digga. Ich scroll so durch die Trödelbucht und seh {a}. Rat mal, wem der Kram gehört.','Ey, kurze Frage. Warum ist mein Zeug in der Trödelbucht? {N}, ich erkenn das doch.','Ich hab da was gefunden. Online. {N}. War in meinen Sachen, bevor ich hier war.'],
   wer:['Verkäufer: „nachtschicht_fund“. Nicht dein Ernst, oder?','„nachtschicht_fund“. Richtig unauffällig, Respekt. {p} Euro, ja?'],
-  gut:['Okay. Fair. Aber ich behalt dich im Auge.','Passt. Aber mach das nicht noch mal, Bro.'],nimmt:['Klar, war bestimmt wer anders. Dann nehm ich mir halt auch was mit.','Aha. Na dann stört’s dich ja nicht, wenn ich die Lampe mitnehme.'],nein:['Alles klar. Dann red ich halt mit deiner Chefin.','Komisch. War aber drin. Ich frag mal deine Chefin.']}
+  gut:['Okay. Fair. Aber ich behalt dich im Auge.','Passt. Aber mach das nicht noch mal, Bro.'],nimmt:['Wow. Okay. Cool cool cool.'],nein:['Alles klar. Dann red ich halt mit deiner Chefin.','Komisch. War aber drin. Ich frag mal deine Chefin.']}
 };
 // Drei Stufen: Warnung, Verfahren, Rauswurf. {w} = wer sich beschwert hat, {n} = was fehlte. Beides steht in einem eigenen Satz, damit Heidi es sprechen kann.
 const TADEL=[null,

@@ -227,7 +227,7 @@ erb:{g:'f',w:'zersprungene Perlenbrosche',wert:35,fund:'Die Nadel ist verbogen u
 
 /* ---------- Madame Rosalba, Wahrsagerin. Weiß Dinge, die sie nicht wissen kann, und ist trotzdem ein Mensch. ---------- */
 neuerKunde('rosalba',{name:'Madame Rosalba',stimme:315,w:1,du:1,ab:6,luegt:0,
-T:{hallo:'Ich wusste, dass du heute Dienst hast. Es stand am Aushang. Aber auch in den Karten.|Ah. Da bist du ja. Etwas blasser als in der Kugel.|Guten Abend, Herzchen. Setz dich. Ach, du stehst ja gern.|Sag nichts. Du wolltest gerade gähnen.|Guten Abend. Drei von uns sind heute nicht, was sie sind. Keine Sorge, ich bin’s.',
+T:{hallo:'Ich wusste, dass du heute Dienst hast. Es stand am Aushang. Aber auch in den Karten.|Ah. Da bist du ja. Etwas blasser als in der Kugel.|Guten Abend, Herzchen. Setz dich. Ach, du stehst ja gern.|Sag nichts. Du wolltest gerade gähnen.',
 suche:'Du weißt doch, was ich suche. Nein? Na gut. {Meinen}.|Die Geister haben mir {meinen} verlegt. Oder ich.|Ich suche {meinen}. Die Kugel zeigt nur dein Regal.|Es geht um {meinen}. Das habe ich kommen sehen. Zu spät.',
 look:'{X}. Schließ die Augen, dann siehst du es.|{X}. So habe ich es zuletzt gesehen, mit allen drei Augen.|{X}. Merk dir das, Herzchen.|Ich sehe … {x}.',
 ort:'{O}. Die Karten sagten Wasser, aber die Karten sagen immer Wasser.|{O}. Da war eine sehr alte Seele. Der Fahrkartenautomat.|Ich spüre … {o}. Und ich war auch dort.|{O}. Frag nicht, was ich da gesehen habe.',
@@ -254,7 +254,7 @@ spieluhr:'Sie fiel vom Tisch. Niemand saß am Tisch. Der Tisch hat sich bewegt.|
 kugel:'Sie ist gesprungen, als ich nach mir selbst gefragt habe.|Das ist ein Blitz. Eingefangen.|Sechs Euro. Das darf keiner wissen, sonst glaubt mir niemand mehr.|Das ist Weihrauch.|Zum Sehen. Die große ist kaputt. In der hier schneit es leider immer.',
 kopfhoerer:'Der Bügel ist gebrochen, als jemand geschrien hat. Drinnen war aber nichts an.|Das ist gesegnetes Band.|Mein Rabe. Er mag keine Stille.|Verschleiß.|Um die Toten nicht zu hören. Die reden immer durcheinander.'},
 A:{wozu:'Das wirst du noch sehen, Herzchen.#Das verraten die Karten nicht.#Um durch ihre Augen zu sehen. Sie sind noch warm.',
-heute:'Noch drei Kunden. Zwei davon leben.|Ich lege mir selbst die Karten. Dann lege ich sie weg.#Nichts. Der Schleier ist zu.#Ich schreibe deinen Namen auf. Auf Stein.',
+heute:'Ich lege mir selbst die Karten. Dann lege ich sie weg.#Nichts. Der Schleier ist zu.#Ich schreibe deinen Namen auf. Auf Stein.',
 gesehen:'Einen Mann mit deinem Mantel. Er ging sehr langsam. Und er war innen leer.|Zwei Monde. Einer davon hat geblinzelt.#Nein, nichts. Wirklich.#Deinen Schatten. Er geht schon mal vor.',
 boese:'Ach wo. Ich sehe ja, dass du es gut meinst.|Ich nicht. Aber hinter dir jemand.#Das lasse ich offen.#Ich sehe Zorn. Nicht meinen. Deinen letzten.',
 spaet:'Die Toten haben keine Sprechstunden.|Nachts ist der Empfang besser.#Selten.#Immer. Seit gestern für immer.'},

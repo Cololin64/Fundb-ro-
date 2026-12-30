@@ -84,6 +84,11 @@ const NEBEN={paolo:{name:'Pizza Paolo',stimme:220},vogt:{name:'Vogt',stimme:118}
 const redet=(w,t,weiter='Weiter',h)=>sag(wer_(w).name,t,wer_(w).stimme,weiter,'',h);
 const fragt=(w,t,opts,h)=>{const x=wahl(opts);sprich(wer_(w).name,t,wer_(w).stimme,h);return x};
 const naechste=()=>N.cases.slice(N.i).filter(f=>!f.klein);
+// Zählt alles, was heute noch kommt und nicht lebt: g = harmlos, m = nicht. Auch die festen Auftritte (falsche Heidi, der Unsichtbare, zwei Gleiche, Finale, Vogt) und Ereignisse, sonst lügen Rosalba und Vogt.
+function nichtLebende(){const l=naechste(),z={g:l.filter(f=>f.geist).length,m:l.filter(f=>!f.geist&&(f.monster||f.echo)).length};
+ if(N.i<=2&&N.cases.length>2){if(S.n==7||S.n==17)z.m++;if(S.n==9)z[N.unsichtbar]++}if(S.n==10)z.m++;if(S.n==NAECHTE)z[N.vogtfalsch?'m':'g']++;
+ for(const[j,k]of Object.entries(N.ereignis))if(+j>N.i&&(!EREIGNIS[k].geht||EREIGNIS[k].geht())){if(k=='stueckwerk'||k=='vorgelesen')z.m++;if(k=='niemand')z.g++}
+ return z}
 const EREIGNIS={
  bus:{wer:'yildiz',ab:3,oft:2,async f(){await kommt('yildiz','froh');await redet('yildiz','Keine Sorge, ich habe nichts verloren. Ich wärme mir nur kurz die Hände.');
   const m=naechste().find(f=>f.monster&&f.wer!='metzger'),h=naechste().find(f=>!f.monster&&f.wer!='yildiz'&&f.wer!='metzger'),z=m||h,t=z?BUSFUNK[m?'weg':'da']:BUSFUNK.nix;await redet('yildiz',satz(zieh(t),z?{name:PERSONEN[z.wer].name,nn:namn(z.wer),er:er(z.wer),ihn:weibl(z.wer)?'sie':'ihn'}:{}),'Danke für die Info','redet');await redet('yildiz','So. Noch drei Minuten. Schöne Schicht!','Gute Fahrt')}},
@@ -95,7 +100,7 @@ const EREIGNIS={
   await redet('albrecht',a?'Schritte. Aha. Von Ihnen oder von jemand anderem? Nein, antworten Sie nicht. Hier, Traubenzucker.':'Das sagen sie alle. Hier, Traubenzucker. Kauen, nicht schlucken.','Danke');N.bonus++;N.hinweis='Traubenzucker von Dr. Albrecht: heute eine Frage mehr pro Kunde.'}},
  angebot:{wer:'pfeiffer',ab:3,async f(){await kommt('pfeiffer');const t=[...S.dose].filter(t=>WERT[t.art]>=4).sort((a,b)=>WERT[b.art]-WERT[a.art])[0];
   if(!t){await redet('pfeiffer','Ich habe keine Reklamation. Ich wollte nur kurz irgendwo stehen, wo kein Telefon klingelt.','Bleiben Sie ruhig');await redet('pfeiffer','Danke. Das war sehr angenehm. Behalten Sie das für sich.','Natürlich','verschraenkt');return}
-  const g=Math.round(WERT[t.art]*1.6);await redet('pfeiffer','Kurzes Geschäft. Sie haben da eine Blechdose. Ich habe da Bargeld.','Aha','redet');const a=await fragt('pfeiffer',`${gross(nennen(t))}. ${g} Euro. Keine Fragen, keine Quittung.`,[`Verkaufen (${g} Euro)`,'Das gehört jemandem']);
+  const g=Math.round(WERT[t.art]*1.6);const x=wahl([`Verkaufen (${g} Euro)`,'Das gehört jemandem'],`Er zeigt auf die Dose: ${nennen(t)}. Daneben legt er ${g} Euro.`);sprich('Herr Pfeiffer','Kurzes Geschäft. Sie haben da eine Blechdose. Ich habe da Bargeld.',PERSONEN.pfeiffer.stimme,'redet');const a=await x;
   if(a){N.miene='sauer';await redet('pfeiffer','Moral. Auch ein Geschäftsmodell. Kein gutes.','Guten Abend')}else{S.dose=S.dose.filter(x=>x!=t);S.verkauft.push({...t,preis:g,bar:true});S.geld+=g;piep(1046,.25);stand();N.miene='froh';await redet('pfeiffer','Angenehm. Wir haben uns nie gesehen.','Guten Abend')}}},
  pfeife:{wer:'harms',ab:6,async f(){await kommt('harms');await redet('harms','Moin. Ich hab nix verloren, ich bring was. Hab gehört, bei dir klopft’s.','Woher wissen Sie das?');await redet('harms','Bei uns an Bord hat’s auch geklopft. Von außen. Mitten auf See.','…','denkt');await redet('harms','Hier. Meine Bootsmannspfeife. Wenn’s am Fenster mal zu spät ist: ordentlich reinpusten. Hilft genau einmal.','Danke, Kapitän');S.pfeife=true;N.hinweis='Sie haben die Bootsmannspfeife. Sie rettet Sie einmal, wenn der Gast am Fenster zu nah kommt.'}},
  zettel:{wer:'ida',ab:3,async f(){await kommt('ida','nervoes');await redet('ida','Entschuldigung. Ich habe nichts verloren. Ich habe etwas gefunden. In einem Buch, das seit vierzig Jahren niemand ausgeliehen hat.');await redet('ida','Es ist nur ein Zettel. Aber auf dem Umschlag steht „Für die Nachtschicht“. Das sind doch Sie?','Zeigen Sie mal','redet');S.zettel=true;
@@ -109,8 +114,10 @@ const EREIGNIS={
  katze:{ab:4,oft:4,geht:()=>!S.katze,async f(){[0,200,520].forEach(t=>setTimeout(()=>MUSIK.klopf(.07),t));const a=await wahl(['Tür aufmachen','Nicht aufmachen'],'Etwas kratzt unten an der Tür. Dann miaut es.');if(a){await sag('Sie','Das Kratzen hört auf. Irgendwann.',170);return}
   S.katze=true;const k=document.createElement('button');k.id='katze';k.setAttribute('aria-label','Krümel, die Katze');$('#tresen').after(k);k.onclick=katzeKlick;katze('schaut');MUSIK.miau();await sag('Sie','Eine Katze. Sie springt auf den Tresen, als hätte sie hier einen Vertrag. An ihrem Halsband steht „Krümel“.',170);katze('ruhig');N.hinweis='Krümel bleibt. Katzen merken manchmal, wenn mit jemandem etwas nicht stimmt.'}},
  niemand:{ab:6,nicht:9,async f(){MUSIK.glocke();MUSIK.grusel(.7,3);const a=await wahl(['Guten Abend?','Nichts sagen'],'Die Tür geht auf. Die Glocke klingelt. Niemand kommt herein.');if(S.katze)faucht();if(a){await sag('Sie','Schritte. Sie gehen einmal am Tresen entlang, bleiben stehen und gehen wieder hinaus. Die Tür schließt sich ganz leise.',170)}else{await warte(700);await sag('???','Guten Abend.',90,'…');await sag('Sie','Es war niemand da. Es stand nur sehr nah.',170)}MUSIK.normal(5)}},
- karten:{wer:'rosalba',ab:6,oft:2,async f(){await kommt('rosalba','froh');await redet('rosalba','Ich vermisse nichts, Herzchen. Ich lege dir die Karten. Umsonst. Heute.','Muss das sein?');await redet('rosalba','Nicht sprechen. Zieh.','Ich ziehe','denkt');const n=naechste().filter(f=>f.monster).length;
-  await redet('rosalba',n?`${n==1?'Einer':n==2?'Zwei':'Mehr als zwei'} von denen, die heute noch kommen, ${n==1?'wirft':'werfen'} keinen Schatten. Wer, das sagen die Karten nicht. Sie haben Angst vor ihm.`:'Heute kommen nur noch Lebende. Manche lügen, aber sie atmen. Genieß es.',n?'Danke. Glaube ich':'Endlich mal was Gutes');N.hinweis=n?'Rosalba hat gewarnt: Heute kommt noch jemand, der nicht lebt.':'Rosalba sagt: Heute kommen nur noch Lebende.'}},
+ karten:{wer:'rosalba',ab:6,oft:2,async f(){await kommt('rosalba','froh');await redet('rosalba','Ich vermisse nichts, Herzchen. Ich lege dir die Karten. Umsonst. Heute.','Muss das sein?');await redet('rosalba','Nicht sprechen. Zieh.','Ich ziehe','denkt');const z=nichtLebende(),n=z.g+z.m;
+  await sag('Sie',`Eine Karte für jeden, der heute noch kommt. ${n?`${['','Eine davon ist','Zwei davon sind','Drei davon sind','Vier davon sind'][n]||'Fast alle sind'} ganz schwarz.`:'Keine davon ist schwarz.'}`,170,n?'Was heißt schwarz?':'Ist das gut?');
+  await redet('rosalba',n==1?'Einer deiner Gäste steht in meiner Kugel. Er steht dort mit dem Rücken zu mir und wird größer.':n?'Das habe ich befürchtet. Und vorhergesehen.':'Ah! Ich wusste es! Ungefähr!',n?'…':'Endlich mal was Gutes');if(n)await redet('rosalba','Merk dir das, Herzchen.','Danke. Glaube ich');
+  N.hinweis=n?`Rosalbas Karten: ${n==1?'Einer, der heute noch kommt, lebt':n>4?'Fast alle, die heute noch kommen, leben':['','','Zwei','Drei','Vier'][n]+', die heute noch kommen, leben'} nicht.`:'Rosalbas Karten: Heute kommen nur noch Lebende.'}},
  scharnier:{wer:'kowalski',ab:6,oft:2,async f(){await kommt('kowalski');await redet('kowalski','Ich such nix. Ich hab bloß gesehen, dat dein Fensterladen klemmt. Hömma, dat geht so nicht.','Können Sie das richten?');await redet('kowalski','Schon passiert. Zwei Schrauben, ein Tropfen Öl. Von außen kommt da heute keiner mehr ran.','Danke, Kowalski','redet');await redet('kowalski','Waren übrigens Kratzer dran. Von Fingern. Ich sag’s ja nur.','…');N.gastmal=9;N.hinweis='Kowalski hat den Fensterladen repariert. Heute Nacht bleibt das Fenster ruhig.'}},
  lied:{wer:'mira',ab:5,oft:2,async f(){await kommt('mira','froh');await redet('mira','Ich hab nichts verloren. Ich wollte nur kurz irgendwo singen, wo es nicht so hallt.','Nur zu');MUSIK.normal(2);[392,440,523,587,523,440,392].forEach((f,i)=>setTimeout(()=>piep(f,.5,.05,'sine'),i*330));await redet('mira','Mhm-mhm-mhm. Das war für dich. Es handelt vom Wachbleiben.','Schön');await redet('mira','Komisch. Bei dir singt immer einer die zweite Stimme mit.','Hier ist sonst keiner','denkt');N.bonus++;N.hinweis='Miras Lied hält wach: heute eine Frage mehr pro Kunde.'}},
  trick:{wer:'fridolin',ab:5,oft:2,async f(){await kommt('fridolin','froh');await redet('fridolin','Verehrtes Publikum! Eine Gratisvorstellung! Hier sind drei Becher. Unter einem liegt eine Münze.','Aha');const a=await fragt('fridolin','Wo ist sie? Lassen Sie sich nicht von meinem Bart ablenken.',['Links','In der Mitte','Rechts']);
@@ -123,7 +130,7 @@ const EREIGNIS={
  keller:{ab:13,oft:2,geht:()=>S.lampe&&!N.dunkel,f:keller},
  kreuz:{wer:'anselm',ab:11,geht:()=>!S.kreuz,async f(){await kommt('anselm');await redet('anselm','Ich habe nichts verloren, mein Kind. Ich bringe Ihnen etwas. Es gehörte meinem Vorgänger. Er hat es am Ende nicht getragen.','Ein Kreuz?');await redet('anselm','Ein altes. Ich lege es zu Ihren Kleinigkeiten in die Dose. Dort hilft es allerdings niemandem.','Wie meinen Sie das?','denkt');await redet('anselm','Einen Schal lässt man bei Kälte ja auch nicht in der Schublade. Gute Nacht, mein Kind.','Gute Nacht, Pater');S.kreuz={n:3,an:false};N.hinweis='In der Blechdose liegt jetzt ein kleines Kreuz an einer Kette.'}},
  blumen:{wer:'nguyen',ab:11,async f(){await kommt('nguyen');await redet('nguyen','Ich vermisse nichts. Ich bringe weiße Blumen. Die sind für die, die noch nicht wissen, dass sie gehen dürfen.','Für wen?');await redet('nguyen','Meine Großmutter sagte: Wer noch hier ist, fragt nach dem Tag. Wer nicht mehr hier ist, fragt nach seinen Sachen. Seien Sie nett zu den Zweiten.','Das versuche ich');N.bonus++;N.hinweis='Die Blumen halten wach: heute eine Frage mehr pro Kunde.'}},
- vogtanruf:{ab:13,oft:3,async f(){[0,90,180,270].forEach(t=>setTimeout(()=>piep(1180,.08,.05,'square'),t));const a=await wahl(['Abheben','Klingeln lassen'],'Das Telefon klingelt.');if(a)return;const l=naechste(),g=l.filter(f=>f.geist).length,m=l.filter(f=>f.monster||f.echo).length,z=(n,e,v)=>n?n==1?e:`${['','','Zwei','Drei','Vier'][n]||'Viele'}, ${v}`:'';
+ vogtanruf:{ab:13,oft:3,async f(){[0,90,180,270].forEach(t=>setTimeout(()=>piep(1180,.08,.05,'square'),t));const a=await wahl(['Abheben','Klingeln lassen'],'Das Telefon klingelt.');if(a)return;const{g,m}=nichtLebende(),z=(n,e,v)=>n?n==1?e:`${['','','Zwei','Drei','Vier'][Math.min(n,4)]}, ${v}`:'';
   await sag('Vogt (am Telefon)','Vogt hier. Ich habe heute Nacht mitgezählt, wer in Ihre Straße gegangen ist.',118);await sag('Vogt (am Telefon)',g||m?[z(g,'Einer, der nur seine Sachen will.','die nur ihre Sachen wollen.'),z(m,'Und einer, der Ihre will.','die Ihre wollen.')].filter(Boolean).join(' '):'Nur noch Lebende. Ruhen Sie sich ein bisschen aus.',118,'Danke');}},
  fleck:{ab:13,oft:1,geht:()=>S.verbrannt.length,async f(){const w=S.verbrannt.at(-1);MUSIK.grusel(.5,3);await sag('Sie','Der Brandfleck auf dem Tresen ist warm. Sie legen Ihre Hand daneben. Er ist genau so groß.',170);await sag('Sie',`Für einen Moment riecht es nach ${namn(w)}. Dann ist es nur wieder Holz.`,170);MUSIK.normal(5)}},
  geruecht:{wer:'kern',ab:6,oft:2,geht:()=>S.tote.length,f:()=>geruecht('kern')},
@@ -202,7 +209,7 @@ async function schleife(){const L=lauf;wo('Nacht 1');await rein('chefin');let n=
 // Weit daneben, und auch nicht dieselbe Stunde auf der anderen Tageshälfte (4 Uhr statt 16 Uhr).
 const falscheStunde=std=>wuerfel([1,2,3,4,5,6,20,21,22,23].filter(h=>Math.abs(h-std)>4&&Math.abs(h+12-std)>1));
 /* ---------- Nacht 9: Der Kunde, den man nicht sieht ---------- */
-async function unsichtbar(){const L=lauf,U=UNSICHTBAR,d=wuerfel(['schirm','boerse','buch']),F=formen(d),mf=/^die /.test(F.den),nt=/^das /.test(F.den),k=chance(.5)?'g':'m',std=11+Math.floor(Math.random()*8),art=(a,b,c)=>F.den.replace(/^den /,a).replace(/^die /,b).replace(/^das /,c),W={Den:F.den[0].toUpperCase()+F.den.slice(1),ein:art('ein ','eine ','ein '),mein:art('mein ','meine ','mein '),er:mf?'sie':nt?'es':'er',o:wuerfel(ORTE),t:wuerfel(TAGE),s:std,f:falscheStunde(std)};
+async function unsichtbar(){const L=lauf,U=UNSICHTBAR,d=wuerfel(['schirm','boerse','buch']),F=formen(d),mf=/^die /.test(F.den),nt=/^das /.test(F.den),k=N.unsichtbar??=chance(.5)?'g':'m',std=11+Math.floor(Math.random()*8),art=(a,b,c)=>F.den.replace(/^den /,a).replace(/^die /,b).replace(/^das /,c),W={Den:F.den[0].toUpperCase()+F.den.slice(1),ein:art('ein ','eine ','ein '),mein:art('mein ','meine ','mein '),er:mf?'sie':nt?'es':'er',o:wuerfel(ORTE),t:wuerfel(TAGE),s:std,f:falscheStunde(std)};
  MUSIK.glocke();MUSIK.grusel(.6,4);if(S.katze)katze('schaut');await sag('Sie',U.an,170);if(L!=lauf)return;
  for(const x of U.hallo){await sag('???',satz(x,W),150,'…');if(L!=lauf)return}
  const offen=[...U.fragen];let r=2;
@@ -234,7 +241,7 @@ async function protokoll(){const L=lauf,P=PROTOKOLL,war=[...new Set((N.anom||[])
 
 /* ---------- Nacht 20: Vogt ---------- */
 // Der echte Vogt ist gestorben und weiß nur noch die Uhrzeit. Der falsche trägt die Uhr, die er angeblich verloren hat.
-async function vogtKommt(){const L=lauf,falsch=chance(.5),V=VOGT,k=falsch?'m':'g';N.laden=true;fensterZeigen();MUSIK.grusel(.6,6);await flackern();if(L!=lauf)return;$('#panel').innerHTML='<p>Jemand kommt. Die Glocke klingelt nicht.</p>';N.stumm=true;N.geistda=!falsch;await rein(falsch?'vogtuhr':'vogt');N.stumm=false;
+async function vogtKommt(){const L=lauf,falsch=N.vogtfalsch??=chance(.5),V=VOGT,k=falsch?'m':'g';N.laden=true;fensterZeigen();MUSIK.grusel(.6,6);await flackern();if(L!=lauf)return;$('#panel').innerHTML='<p>Jemand kommt. Die Glocke klingelt nicht.</p>';N.stumm=true;N.geistda=!falsch;await rein(falsch?'vogtuhr':'vogt');N.stumm=false;
  for(const x of V.auftritt){await redet('vogt',x,'…');if(L!=lauf)return}
  const offen=Object.values(V.fragen);let n=3;
  for(;;){const O=[...(n?offen.map(f=>f[0]):[]),'Die Taschenuhr geben','Die bekommen Sie nicht'],p=wahl(O,n?`Noch ${n} ${n==1?'Frage':'Fragen'}. In der Truhe liegt eine goldene Taschenuhr.`:'Keine Fragen mehr. Die Taschenuhr liegt in Ihrer Hand.'),kn=[...document.querySelectorAll('#panel [data-i]')];kn.at(-2).className='geben';kn.at(-1).className='behalten';const i=await p;if(L!=lauf)return;
@@ -486,6 +493,8 @@ function formen(k){const d=DINGE[k],g=d.er=='er'?0:d.er=='sie'?1:2,nom=d.name,ak
  return{mein:a('mein ','meine ','mein ')+nom,meinen:a('meinen ','meine ','mein ')+akk,meinem:a('meinem ','meiner ','meinem ')+akk,der:a('der ','die ','das ')+nom,den:a('den ','die ','das ')+akk,dem:a('dem ','der ','dem ')+akk,diesen:a('diesen ','diese ','dieses ')+akk,er:a('er','sie','es'),ihn:a('ihn','sie','es'),ihm:a('ihm','ihr','ihm'),meins:a('meiner','meine','meins')}}
 const satz=(t,w)=>t.replace(/\{(\p{L}+)\}/gu,(_,k)=>k in w?w[k]:gross(w[k.toLowerCase()]));
 const plauder=w=>{const l=PLAUSCH[w],f=l.filter(x=>x.q!=S.kartei?.[w]?.pl);return wuerfel(f.length?f:l)};
+// Kapitän Harms liegt bei Uhrzeiten immer daneben, aber nie weiter als drei Stunden. Wer nur aussieht wie er, liegt mindestens fünf daneben.
+const harmsDaneben=()=>wuerfel([-3,-2,-2,2,2,3]);
 function fall(wer,ding,luegt,nr,alt,gehoert){
  const d=DINGE[ding],heute=S.n-1,P=TEXTE[wer],G=GESCHICHTEN[ding][wer]||Object.values(GESCHICHTEN[ding])[0],farbe=alt?.farbe||(PERS[ding]==wer?FESTFARBE[ding]:ding=='brille'&&BRILLENFARBE[wer]?{...zufallsfarbe(ding),h:BRILLENFARBE[wer]}:zufallsfarbe(ding)),ausT=aussehen(ding,farbe),pro=formen(ding);
  const tag=alt?alt.tag:TAGE[(heute-1-Math.floor(Math.random()*2)+7)%7];
@@ -498,10 +507,11 @@ function fall(wer,ding,luegt,nr,alt,gehoert){
  f.frisch=alt?(alt.frisch&&alt.frisch.art=='dreck'&&S.n>=3?null:alt.frisch):S.n>1&&chance(.45)?{...FRISCH[ding=='brille'||ding=='uhr'?2:wuerfel([0,0,1])],x:STELLE[ding][0],y:STELLE[ding][1],auff:1}:null;
  A.m2=satz(zieh(P.neu),pro);
  A.makel=satz(zieh(P.makel),{...pro,m:auf.nenn+(fein&&chance(.5)?' und '+fein.nenn:'')});
+ if(wer=='harms'&&luegt)A.zeit=zeit(tag,std+harmsDaneben());
  const echt={...A}; // Lauscher kennen nur, was gestern laut gefragt wurde
  if(!luegt){ // höchstens ein kleiner, verzeihlicher Irrtum
-  const p=S.n==1&&nr==0?'':wer=='harms'&&chance(.65)?'zeit':chance(.55)?wuerfel((S.n<3?['zeit','fein']:['zeit','fein','ort']).filter(x=>x!='zeit'||wer!='yildiz')):'';
-  if(p=='zeit'){A.zeit=zeit(tag,std+wuerfel(wer=='harms'?[-2,-1,1,2]:[-1,1]));f.grund.push(wer=='harms'?'Die Uhrzeit stimmte nicht ganz. Harms verschätzt sich bei allen Zahlen, das steht auch in der Kartei.':'Die Uhrzeit war nur eine Stunde daneben. So etwas passiert ehrlichen Leuten.')}
+  const p=S.n==1&&nr==0?'':wer=='harms'?'zeit':chance(.55)?wuerfel((S.n<3?['zeit','fein']:['zeit','fein','ort']).filter(x=>x!='zeit'||wer!='yildiz')):'';
+  if(p=='zeit'){A.zeit=zeit(tag,std+(wer=='harms'?harmsDaneben():wuerfel([-1,1])));f.grund.push(wer=='harms'?'Die Uhrzeit stimmte nicht ganz. Harms verschätzt sich bei allen Zahlen, das steht auch in der Kartei.':'Die Uhrzeit war nur eine Stunde daneben. So etwas passiert ehrlichen Leuten.')}
   else if(p=='ort'){const o2=wuerfel(ORTE.filter(o=>o!=ort));A.ort=satz(zieh(P.vage),chance(.5)?{o:ort,n:o2}:{o:o2,n:ort});f.grund.push('Beim Ort gab es eine kleine Unsicherheit, aber der richtige war dabei.')}
   else if(p=='fein'){A.makel=satz(zieh(P.makel),{...pro,m:auf.nenn});A.m1=zieh(P.nie);f.grund.push(`${fein.name}: So klein, das kann man wirklich übersehen.`)}
   if(inh.kennt&&inh.kennt.length<inh.drin.length)f.grund.push('Beim Inhalt fehlte etwas in der Aufzählung. Das kann man schon mal vergessen.');
@@ -547,7 +557,7 @@ const kleinFall=(wer,alt)=>{const PL=plauder(wer);return{wer,pl:PL.q,klein:true,
 const fremdes=()=>[...S.dose.map(t=>({t,aus:t.aus})),...N.kiste.flatMap(s=>(s.drin||[]).map(t=>({t,s,aus:DINGE[s.ding].name})))].filter(({t})=>t.fremd&&KLEIN[t.art]?.s);
 function kleinFinden(f){const l=fremdes(),z=f.such?l.find(x=>x.t.id==f.such):wuerfel(l);if(!z)return false;const{t,s}=z,wo=t.wo??=s?{ort:s.ort,tag:s.tag,std:s.std}:{ort:wuerfel(ORTE),tag:TAGE[(S.n+4)%7],std:12+Math.floor(Math.random()*7)};
  const art=t.art,farbe=t.farbe,P=TEXTE[f.wer],pro=formen('k_'+art),x=KLEIN[art].b.replace('{h}',farbe.h).replace('{d}',FARBEN[farbe.d][1]);
- Object.assign(f,{ding:'k_'+art,art,farbe,tid:t.id,...wo,A:{look:satz(zieh(P.look),{x,...pro}),ort:satz(zieh(P.ort),{o:wo.ort,O:gross(wo.ort),...pro}),zeit:satz(zieh(P.zeit),{t:wo.tag,s:Math.min(22,wo.std+wuerfel([0,0,0,1,-1]))}),makel:zieh(P.nie),plausch:zieh(f.PL.e)},grund:[`Das Gesuchte steckte in einem anderen Fundstück (${z.aus}). Aussehen und Fundort haben gepasst.`]});return true}
+ Object.assign(f,{ding:'k_'+art,art,farbe,tid:t.id,...wo,A:{look:satz(zieh(P.look),{x,...pro}),ort:satz(zieh(P.ort),{o:wo.ort,O:gross(wo.ort),...pro}),zeit:satz(zieh(P.zeit),{t:wo.tag,s:Math.min(22,wo.std+(f.wer=='harms'?harmsDaneben():wuerfel([0,0,0,1,-1])))}),makel:zieh(P.nie),plausch:zieh(f.PL.e)},grund:[`Das Gesuchte steckte in einem anderen Fundstück (${z.aus}). Aussehen und Fundort haben gepasst.`]});return true}
 const begruende=f=>f.luegt?[...f.beleg].sort((a,b)=>(['trug','name'].includes(b[0])||f.gestellt.includes(b[0]))-(['trug','name'].includes(a[0])||f.gestellt.includes(a[0]))).slice(0,2).map(x=>x[1]).join('<br>'):f.grund.join(' ');
 const passt=(s,a)=>{const B=BEHAELTER[s.ding];return!!B&&(B.p.includes(a)||!!B.gr?.includes(a)||!!KLEIN[a]?.m&&['koffer','tasche','trompete','spieluhr'].includes(s.ding)||!!KLEIN[a]?.mk&&['koffer','tasche',...(KLEIN[a].k<2?['spieluhr','boerse','trompete']:[])].includes(s.ding))};
 const weggenommen=()=>[...S.dose,...S.verkauft];
@@ -766,7 +776,7 @@ async function nacht(){
  if(S.n>=2&&chance(.4)){const e=N.cases.filter(f=>!f.luegt&&!f.geist&&!f.begleiter&&!f.wieder&&!f.belauscht&&!f.klein&&!f.spaet&&!f.zwilling&&f.wer!='metzger'&&!traegt(f.wer,f.ding));if(e.length&&!N.cases.some(f=>f.klein)){const f=wuerfel(e);f.fehlt=true;f.frisch=null}}
  const wut=S.aerger[0];if(wut&&N.cases.length>1){const i=N.cases.findIndex(f=>f.wer==wut.wer&&!f.wieder&&!f.zurueck&&!f.spaet&&!f.zwilling&&!f.geist&&!f.echo&&f.wer!='metzger');if(i>=0){const[f]=N.cases.splice(i,1);if(dinge.includes(f.ding))dinge.splice(dinge.indexOf(f.ding),1)}}
  {const da=new Set();N.cases=N.cases.filter(f=>!da.has(f.wer)&&da.add(f.wer))}
- kisteFuellen();N.cases=N.cases.filter(f=>!f.klein||kleinFinden(f));ereignissePlanen();anomalienPlanen();stand();
+ kisteFuellen();N.cases=N.cases.filter(f=>!f.klein||kleinFinden(f));N.vogtfalsch=chance(.5);N.unsichtbar=chance(.5)?'g':'m';ereignissePlanen();anomalienPlanen();stand();
  N.kamera=S.perks.includes('kamera')?1+S.perks.includes('nachtpaket'):0;N.kaffee=S.perks.includes('kaffee');if(S.espresso){S.espresso=0;N.bonus++}
  if(S.wach){S.wach=0;N.bonus++;N.hinweis=PROTOKOLL.wach}
  if(S.n==1)await intro();if(S.n==15)await traum();if(S.n==18)await schleife();if(L!=lauf)return;
@@ -815,7 +825,7 @@ async function besuch({wer,t}){const A=AERGER[wer],P=PERSONEN[wer],v=S.verkauft.
  if(was=='geben'){S.dose=S.dose.filter(x=>x!=da);N.miene='froh';await sag(P.name,satz(zieh(A.zurueck),w),P.stimme);await raus();return false}
  if(was=='zahlen'){S.geld-=zahl;N.miene='';await sag(P.name,zieh(A.gut),P.stimme);await raus();return false}
  const lampe=v&&wer=='nico'&&S.lampe;N.miene='sauer';await sag(P.name,zieh(lampe?A.nimmt:A.nein),P.stimme);
- if(lampe){S.lampe=false;lampeZeigen();MUSIK.ruhe(musikGrund(),5);await raus();return false}
+ if(lampe){S.lampe=false;lampeZeigen();await sag('Sie','Er zieht den Stecker und klemmt sich Ihre Tischlampe unter den Arm.',170);MUSIK.ruhe(musikGrund(),5);await raus();return false}
  await raus();const x=strafen(wer,t);await tadel(x);return x.stufe>2}
 async function flackern(){MUSIK.grusel(kipp(),1.6);for(const v of[.6,0,.8,0]){$('#dunkel').textContent='';$('#dunkel').style.opacity=v;await warte(420)}$('#dunkel').style.opacity='';MUSIK.normal(6)}
 function fensterKlick(){if(S.n>=6){if(!N.laden){ladenZu();if(K&&K.phase=='verhoer'&&!K.fertig)panel()}return}
