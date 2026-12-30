@@ -585,7 +585,7 @@ function kisteFuellen(){
  if(S.n>=2)for(const s of N.kiste){s.eigen??=(s.drin||[]).map(t=>({...t}));if(s.liegt||!s.drin||!chance(.4))continue;const a=wuerfel((chance(.5)?MUELL:Object.keys(KLEIN).filter(k=>KLEIN[k].s)).filter(a=>passt(s,a)&&!s.drin.some(t=>t.art==a)));if(a)s.drin.push(kram(a,{fremd:true}))}
  // Etwas Bestimmtes in einen passenden Behälter legen, am liebsten in einen neuen.
  const hinein=(art,x,lieber)=>{const Z=mische(N.kiste.filter(s=>passt(s,art)&&s.drin&&s.drin.length<5)).sort((a,b)=>(a.liegt||0)-(b.liegt||0)||(lieber?faelle.some(f=>f.stueck==b)-faelle.some(f=>f.stueck==a):0));let s=Z[0];
-  if(!s){s=stueck('koffer',zuf());s.drin=[];s.eigen=[];const i=N.kiste.length>=7?N.kiste.findIndex(s=>!faelle.some(f=>f.stueck==s)&&!DINGE[s.ding].makaber):-1;i<0?N.kiste.push(s):N.kiste.splice(i,1,s)}
+  if(!s){s=stueck('koffer',zuf());s.drin=[];s.eigen=[];const i=N.kiste.length>=7?N.kiste.findIndex(s=>!faelle.some(f=>f.stueck==s)&&!DINGE[s.ding].makaber&&!s.drin?.some(t=>t.fremd)):-1;i<0?N.kiste.push(s):N.kiste.splice(i,1,s)}
   s.drin=s.drin.filter(t=>t.art!=art);const t=kram(art,{fremd:true,...x});s.drin.push(t);return t.id};
  const kf=N.cases.find(f=>f.klein&&!f.such);
  if(kf&&chance(.5)){const a=wuerfel(Object.keys(GROSS).filter(a=>passtzu(kf,{art:a})&&!N.kiste.some(s=>s.ding==a||s.drin?.some(t=>t.art==a))));if(a){kf.will=hinein(a,{});kf.schwindel=chance(LUEGT[kf.wer]>1?.6:LUEGT[kf.wer]?.35:.15)}}

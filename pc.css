@@ -145,7 +145,7 @@
  .f-mail .in{display:block;padding:0;overflow:hidden;position:relative}.f-mail .mail,.f-mail article{position:absolute;inset:0;border:0}.f-mail article{padding:16px 16px 20px;visibility:hidden;transform:translateX(100%);transition:transform .24s cubic-bezier(.2,.8,.3,1),visibility 0s .24s}.f-mail .liest article{visibility:visible;transform:none;animation:vonrechts .26s cubic-bezier(.2,.8,.3,1)}#b-zur{display:block;margin:0 0 12px;min-height:40px;padding:4px 14px;font-size:15px;background:#f1e6c8}.roehre{background:linear-gradient(118deg,rgba(255,255,255,.12),rgba(255,255,255,0) 24%),repeating-linear-gradient(rgba(10,20,40,.04) 0 1px,transparent 1px 3px)}.f-mail .text .zeile{padding-right:0;padding-top:34px}.f-mail .zeile::after{top:6px!important}.f-mail article h3{font-size:19px}
 }
 @keyframes vonrechts{from{transform:translateX(60%);opacity:.3}}
-@media(max-height:560px){.monitor{grid-template-rows:minmax(0,1fr) 30px;padding:8px 10px 0}#pc{padding-bottom:4px}#icons i{width:34px;height:34px}#icons button{width:82px;font-size:12px;padding:3px 2px}#b-pcaus{min-height:28px}}
+@media(max-height:560px){#fensterplatz{left:5px;top:4px;right:5px}.fen,.fen.voll{left:0!important;top:0!important;width:100%;height:100%;max-height:100%}.gross_{display:none}.fen header{cursor:auto}.f-rechner{width:min(100%,360px)}.monitor{grid-template-rows:minmax(0,1fr) 30px;padding:8px 10px 0}#pc{padding-bottom:4px}#icons i{width:34px;height:34px}#icons button{width:82px;font-size:12px;padding:3px 2px}#b-pcaus{min-height:28px}}
 html.ruhig .strahl{display:none}
 
 /* ---------- Dienstbedarf: Abteilungen, Sparziel, großes Plakat ---------- */

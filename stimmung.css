@@ -32,7 +32,7 @@
 .beule{position:absolute;inset:0;background:url(sprites/zimmer_tag.webp) 19.23% 70.59%/454.5% 666.7%;transform-origin:50% 100%;-webkit-mask:radial-gradient(ellipse 50% 60% at 50% 62%,#000 55%,transparent);mask:radial-gradient(ellipse 50% 60% at 50% 62%,#000 55%,transparent);animation:beule 4.4s ease-in-out infinite alternate}@keyframes beule{from{transform:scale(1.02,1.36)}to{transform:scale(1.03,1.44)}}
 #nahkopf{position:absolute;pointer-events:none;z-index:31;filter:drop-shadow(0 0 22px rgba(190,205,255,.55));left:22%;top:-6%;width:56%}#nahkopf svg{width:100%}
 #augen{left:85.4%;top:45.6%;width:3.6%;height:2.6%;z-index:3;background:none;border:0;box-shadow:none;padding:0;min-height:0;animation:augenan 7s ease-in-out infinite}#augen svg{width:100%;height:100%}@keyframes augenan{0%,46%,54%,100%{transform:none}50%{transform:scaleY(.06)}}
-#panel .alarm.tuerzu{left:calc(var(--wl) + var(--ww)*.83);bottom:calc(var(--wb) + var(--ww)/1.5*.56)}
+#panel .alarm.tuerzu{left:min(calc(var(--wl) + var(--ww)*.83),calc(100% - 78px));bottom:calc(var(--wb) + var(--ww)/1.5*.56)}
 .duster.buero .rand_,.duster.buero .blau_{-webkit-mask:radial-gradient(ellipse 17% 34% at 88.5% 66%,rgba(0,0,0,.25) 20%,#000 100%);mask:radial-gradient(ellipse 17% 34% at 88.5% 66%,rgba(0,0,0,.25) 20%,#000 100%)}
 #buehne:has(#welt.dunkel) .duster.buero i,#buehne:has(#lampe:empty) .duster.buero i{-webkit-mask:none;mask:none}
 
