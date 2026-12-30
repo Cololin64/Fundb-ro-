@@ -19,7 +19,7 @@ const HEIM={
  schuhe:{p:'beides',ab:6,z:[72.5,86,6.4,3.8],b:()=>HEIMBILD.schuhe,t:'Unter dem Schreibtisch stehen Schuhe. Es sind Ihre. Die Spitzen zeigen zu Ihnen. Sie standen vorhin noch im Flur.'},
  zettel:{p:'beides',ab:5,z:[10,57,5,6.5],oft:3,b:()=>HEIMBILD.zettel,t:R=>`Auf dem Kissen liegt ein Zettel. Darauf steht: ${HEIMZETTEL[(R.S.n*7)%HEIMZETTEL.length]}`},
  dritter:{p:'beides',ab:6,z:[13.9,22.6,8.4,13],k:'leise',geht:S=>S.privat.includes('foto'),b:()=>HEIMBILD.dritter,foto:'Auf dem Foto am See steht jetzt noch jemand. Hinter Ihnen beiden. Er hat den Arm um Sie gelegt.'},
- draussen:{p:'beides',ab:5,z:[41,22,14,31],b:R=>R.bild('fenstergestalt'),t:'Sie gehen ans Fenster. Da ist niemand. Aber die Scheibe ist von innen beschlagen, genau in Kopfhöhe.',ton:'klopf'},
+ draussen:{p:'beides',ab:5,z:[38,17.9,23,33.9],k:'hinterglas',b:R=>`<i>${R.bild('fenstergestalt')}</i>`,t:'Sie gehen ans Fenster. Da ist niemand. Aber die Scheibe ist von innen beschlagen, genau in Kopfhöhe.',ton:'klopf'},
  striche:{p:'beides',ab:8,oft:4,z:[84,13,11,10],geht:S=>S.tote.length>1,b:R=>strichliste(R.S.tote.length),t:R=>`Jemand hat Striche in die Wand geritzt. ${R.S.tote.length}. Einen für jeden, der nicht mehr kommt. Daneben ist noch viel Platz.`},
  fleck:{p:'beides',ab:9,z:[24,0,11,8],k:'tropft',b:()=>HEIMBILD.fleck,t:'Es tropft von der Decke. Über Ihnen wohnt niemand. Über Ihnen ist das Dach.'},
  wecker:{p:'beides',ab:11,oft:3,z:[66.5,55.5,0,0],k:'wecker',b:()=>'3<u>:</u>12',t:'Der Wecker zeigt 3:12. Sie haben keinen Wecker auf dem Schreibtisch.'},

@@ -16,7 +16,7 @@ const verfallEbene=(n,ort)=>{const heim=ort=='heim',t=[],w=(ab,s)=>{if(n>=ab)t.p
   w(12,fleck(136,20,1.15,12));w(13,netz(196,66,14,1,1,.45)+spinne(262,41,7));w(14,'<circle cx="226.2" cy="52.9" r=".62" fill="#0a0508"/><circle cx="229.4" cy="52.9" r=".62" fill="#0a0508"/><path d="M226.2 53.200V56.800M229.4 53.200V55.6" stroke="#2a0a0e" stroke-width=".38" stroke-linecap="round"/>');
   w(15,riss('M188 62L181 70L184 78L176 86L178 95L171 103M176 86L168 88L163 84',15));w(16,kratzer(128,136,24,16)+kratzer(98,141,20,16));w(17,fleck(164,58,.8,17));w(18,ritz(139,98,'3:12',.5));w(20,kratzer(206,134,26,20)+netz(293,91,13,-1,1,.5)+riss('M112 70L118 78L115 88L121 97L118 108',20))
  }else{
-  w(5,netz(204,121.5,13,1,1,.4));w(8,riss('M228 14L233 26L229 35L236 47L233 58M229 35L221 41L219 49',8));w(9,netz(93,29,13,-1,1,.42));
+  w(5,netz(204.5,129.4,13,1,1,.4));w(8,riss('M228 14L233 26L229 35L236 47L233 58M229 35L221 41L219 49',8));w(9,netz(93,29,13,-1,1,.42));
   w(12,fleck(78,28,1.2,12,'#40222a'));w(13,spinne(240,14,14));w(15,riss('M14 62L20 70L17 78L26 86M20 70L29 71',15));w(16,kratzer(62,92,20,16));w(18,fleck(262,40,.9,18,'#40222a'));w(19,ritz(44,104,'bald',.45));w(21,riss('M192 128L186 136L189 144L182 152',21))
  }
  return t.length?`<svg class="verfall" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">${t.join('')}</svg>`:''};

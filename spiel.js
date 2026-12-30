@@ -347,7 +347,7 @@ function geistBericht(b){const kl=S.n>12,W=seins(b.p);
  return(kl?`<p>Das war wirklich <b>${b.wer}</b>. ${W.er=='sie'?'Sie':'Er'} wollte nur ${b.den} und ist verbrannt.</p>`:`<p>Auf dem Tresen ist ein Brandfleck, der nicht weggeht. Er hat fünf Finger. Hatten Sie heute Nacht Feuer?</p>`)+`<p class="klein">${b.grund}</p>`}
 function postfach(){
  const m=[...MAILS[S.n]];
- if(S.bericht.length)m.unshift({pflicht:true,v:'Heidi Heller',b:S.n==2?'Ihre ersten Abholscheine':'Ihre Abholscheine',t:R.scheinGruss(S.n)+S.bericht.map(b=>{const T=(b=>{if(b.geist||b.echo||b.geholt)return geistBericht(b);if(b.zurueck)return b.gut?`<p><b>${b.wer}</b> ist überglücklich: ${b.was} gefunden! Das haben Sie sich gemerkt, Respekt.</p>`:`<p><b>${b.wer}</b> hat vergeblich nachgefragt (${b.was}). ${b.dose?'Dabei liegt das Gesuchte in der Blechdose. Heute Nacht kommt noch ein letzter Versuch.':'Dabei war es da, in einem der anderen Fundstücke.'}</p>`;if(b.klein)return b.gut?`<p><b>${b.wer}</b> ist überglücklich: ${b.was} gefunden! Und das, obwohl es in einem fremden Fundstück steckte.</p>`:`<p><b>${b.wer}</b> hat vergeblich nachgefragt (${b.was}). ${b.dose?'Dabei liegt es in der Blechdose.':'Dabei steckte es in einem der anderen Fundstücke.'} Heute Nacht kommt noch ein Versuch.</p>`;if(b.fehlt)return b.gut?`<p><b>${b.wer}</b> hat das Gesuchte gar nicht bei uns verloren (${b.was}). Gut, dass Sie nichts Falsches mitgegeben haben.</p>`:`<p><b>${b.wer}</b> hat etwas Fremdes mitbekommen und zurückgebracht (${b.was}). Das Richtige war gar nicht in der Schublade.</p>`;if(!b.luegt&&!b.gut)return b.falsch?`<p><b>${b.wer}</b> hat das falsche Stück bekommen und es zurückgebracht (${b.was}). Es lagen zwei davon in der Schublade.</p>`:`<p>Heute hat jemand angerufen. Es ging um <b>${b.den}</b>. Es wurde wohl der Falsche weggeschickt. Der Besitzer versucht es heute Nacht noch mal.</p>`;if(b.monster){const e=weibl(b.p)?'sie':'er',Eb=b.gut?`Wer auch immer das war, hat ${b.den} nicht bekommen. ${b.groll?'Aber ohne guten Grund lässt sich so jemand nicht wegschicken. Fragen Sie vorher nach der <b>Uhrzeit</b>. Liegt er da um Stunden daneben, muss er gehen. An Regeln halten sie sich.':'Gut erkannt!'}`:`Wer auch immer das war, hat jetzt ${b.den}.${b.opfer?` Gehört hat das Stück aber <b>${namn(b.opfer)}</b>. Dort geht heute niemand ans Telefon.`:''}`;return`<p>Jemand, der aussah wie <b>${b.wer}</b>, wollte ${b.den}. ${b.fort?`Aber ${b.wer} ist verreist. Das haben wir schriftlich.`:b.tot?S.geklaert[b.p]!=null?`Aber ${b.wer} ist seit Tagen tot.`:`Wir wollten bei ${namn(b.p)} nachfragen. Dort geht seit Tagen niemand ans Telefon.`:`${b.wer} selbst sagt, ${e} sei gestern Nacht gar nicht hier gewesen.`} ${Eb}${b.zusatz||''}</p><p class="klein">${b.grund}</p>`}return`<p>${b.luegt?(b.gut?`<b>${b.wer}</b> hat gelogen (${b.was}). Gut erkannt!`:`<b>${b.wer}</b> hat gelogen (${b.was}). Der echte Besitzer war heute hier und hat nach Ihnen gefragt.`):`<b>${b.wer}</b> ist glücklich wieder vereint: ${b.was}.`}${b.zusatz||''}</p><p class="klein">${b.grund}</p>`})(b);return R.scheinPost(b,T)||`<div class="zeile ${b.gut?'gut':'schlecht'}">${b.p?kopfbild(b.p):''}<div>${T}</div></div>`}).join('')+`<p>Ihr Lohn: ${S.lohn} Euro${S.abzug?` (${S.abzug} Euro Abzug wegen vertauschter Sachen)`:''}.</p>${S.rest?.length?`<p class="klein">In der Schublade geblieben: ${S.rest.join(', ')}. Das liegt heute Nacht noch da.${S.lager?' Den Rest hat Olga ins Lager gebracht.':''}</p>`:''}`});
+ if(S.bericht.length)m.unshift({pflicht:true,v:'Heidi Heller',b:S.n==2?'Ihre ersten Abholscheine':'Ihre Abholscheine',t:R.scheinGruss(S.n)+S.bericht.map(b=>{const T=(b=>{if(b.geist||b.echo||b.geholt)return geistBericht(b);if(b.zurueck)return b.gut?`<p><b>${b.wer}</b> ist überglücklich: ${b.was} gefunden! Das haben Sie sich gemerkt, Respekt.</p>`:`<p><b>${b.wer}</b> hat vergeblich nachgefragt (${b.was}). ${b.dose?'Dabei liegt das Gesuchte in der Blechdose. Heute Nacht kommt noch ein letzter Versuch.':'Dabei war es da, in einem der anderen Fundstücke.'}</p>`;if(b.klein&&!b.luegt)return b.gut?`<p><b>${b.wer}</b> ist überglücklich: ${b.was} gefunden! Und das, obwohl es in einem fremden Fundstück steckte.</p>`:`<p><b>${b.wer}</b> hat vergeblich nachgefragt (${b.was}). ${b.dose?'Dabei liegt es in der Blechdose.':'Dabei steckte es in einem der anderen Fundstücke.'} Heute Nacht kommt noch ein Versuch.</p>`;if(b.fehlt)return b.gut?`<p><b>${b.wer}</b> hat das Gesuchte gar nicht bei uns verloren (${b.was}). Gut, dass Sie nichts Falsches mitgegeben haben.</p>`:`<p><b>${b.wer}</b> hat etwas Fremdes mitbekommen und zurückgebracht (${b.was}). Das Richtige war gar nicht in der Schublade.</p>`;if(!b.luegt&&!b.gut)return b.falsch?`<p><b>${b.wer}</b> hat das falsche Stück bekommen und es zurückgebracht (${b.was}). Es lagen zwei davon in der Schublade.</p>`:`<p>Heute hat jemand angerufen. Es ging um <b>${b.den}</b>. Es wurde wohl der Falsche weggeschickt. Der Besitzer versucht es heute Nacht noch mal.</p>`;if(b.monster){const e=weibl(b.p)?'sie':'er',Eb=b.gut?`Wer auch immer das war, hat ${b.den} nicht bekommen. ${b.groll?'Aber ohne guten Grund lässt sich so jemand nicht wegschicken. Fragen Sie vorher nach der <b>Uhrzeit</b>. Liegt er da um Stunden daneben, muss er gehen. An Regeln halten sie sich.':'Gut erkannt!'}`:`Wer auch immer das war, hat jetzt ${b.den}.${b.opfer?` Gehört hat das Stück aber <b>${namn(b.opfer)}</b>. Dort geht heute niemand ans Telefon.`:''}`;return`<p>Jemand, der aussah wie <b>${b.wer}</b>, wollte ${b.den}. ${b.fort?`Aber ${b.wer} ist verreist. Das haben wir schriftlich.`:b.tot?S.geklaert[b.p]!=null?`Aber ${b.wer} ist seit Tagen tot.`:`Wir wollten bei ${namn(b.p)} nachfragen. Dort geht seit Tagen niemand ans Telefon.`:`${b.wer} selbst sagt, ${e} sei gestern Nacht gar nicht hier gewesen.`} ${Eb}${b.zusatz||''}</p><p class="klein">${b.grund}</p>`}return`<p>${b.luegt?(b.gut?`<b>${b.wer}</b> hat gelogen (${b.was}). Gut erkannt!`:`<b>${b.wer}</b> hat gelogen (${b.was}). Der echte Besitzer war heute hier und hat nach Ihnen gefragt.`):`<b>${b.wer}</b> ist glücklich wieder vereint: ${b.was}.`}${b.zusatz||''}</p><p class="klein">${b.grund}</p>`})(b);return R.scheinPost(b,T)||`<div class="zeile ${b.gut?'gut':'schlecht'}">${b.p?kopfbild(b.p):''}<div>${T}</div></div>`}).join('')+`<p>Ihr Lohn: ${S.lohn} Euro${S.abzug?` (${S.abzug} Euro Abzug wegen vertauschter Sachen)`:''}.</p>${S.rest?.length?`<p class="klein">In der Schublade geblieben: ${S.rest.join(', ')}. Das liegt heute Nacht noch da.${S.lager?' Den Rest hat Olga ins Lager gebracht.':''}</p>`:''}`});
  m.push(...geschichteMails(),...R.stromMail(),...R.schutzMail(),...R.jagdMail(),...R.spaetPost(),...S.post.filter(x=>x.n==S.n));
  if(!m.some(x=>x.pflicht))m[0]={...m[0],pflicht:true};
  return m;
@@ -550,10 +550,18 @@ function sieht(f,wer,ding){if(!traegt(wer,ding))return;const n=PERSONEN[wer].nam
 // Jemand sucht etwas Kleines, das in einem fremden Fundstück oder in der Blechdose steckt. Gesucht wird nur, was wirklich noch da ist.
 // Welches Teil es ist, entscheidet sich erst, wenn die Person an der Reihe ist. Ging es vorher mitsamt der Tasche weg, fragt niemand danach.
 const kleinFall=(wer,alt)=>{const PL=plauder(wer);return{wer,pl:PL.q,klein:true,such:alt?.id||0,zurueck:!!alt,fehlt:false,luegt:false,ding:'',gestellt:[],log:[],band:true,lug:{},grund:[],PL}};
-const fremdes=()=>[...S.dose.map(t=>({t,aus:t.aus})),...N.kiste.flatMap(s=>(s.drin||[]).map(t=>({t,s,aus:DINGE[s.ding].name})))].filter(({t})=>t.fremd&&KLEIN[t.art]?.s);
-function kleinFinden(f){const l=fremdes(),z=f.such?l.find(x=>x.t.id==f.such):wuerfel(l);if(!z)return false;const{t,s}=z,wo=t.wo??=s?{ort:s.ort,tag:s.tag,std:s.std}:{ort:wuerfel(ORTE),tag:TAGE[(S.n+4)%7],std:12+Math.floor(Math.random()*7)};
+// Eine Kamera in einer Tasche ist ein ganzes Fundstück: mit Makeln und Innenleben, genau wie die in der Schublade.
+function ganz(t,s){const wo=t.wo||(s?{ort:s.ort,tag:s.tag,std:s.std}:t.st?{}:{ort:wuerfel(ORTE),tag:TAGE[(S.n+4)%7],std:12+Math.floor(Math.random()*7)});
+ if(!t.st){const x=stueck(t.art,{farbe:t.farbe});x.frisch=chance(.4)?{...wuerfel(FRISCH.filter(m=>m.art!='dreck')),x:STELLE[t.art][0],y:STELLE[t.art][1],auff:1}:null;if(x.frisch)x.makel.push({...x.frisch});if(x.drin)x.eigen=x.drin.map(y=>({...y}));t.st=x}
+ Object.assign(t.st,wo);Object.defineProperty(t.st,'t',{value:t,enumerable:false,configurable:true,writable:true});return t.st}
+const traeger=t=>N.kiste.find(s=>s.drin?.some(x=>x.id==t.id));
+const passtzu=(f,t)=>!GROSS[t.art]||darf(f.wer,t.art)&&!traegt(f.wer,t.art)&&!N.cases.some(g=>!g.klein&&g.ding==t.art);
+const fremdes=()=>[...S.dose.map(t=>({t,aus:t.aus})),...N.kiste.flatMap(s=>(s.drin||[]).map(t=>({t,s,aus:DINGE[s.ding].name})))].filter(({t})=>t.fremd&&(KLEIN[t.art]?.s||GROSS[t.art]));
+function kleinFinden(f){const l=fremdes(),z=f.such?l.find(x=>x.t.id==f.such):l.find(x=>x.t.id==f.will&&passtzu(f,x.t))||wuerfel(l.filter(x=>passtzu(f,x.t)));if(!z)return false;const{t,s}=z,wo=t.wo??=s?{ort:s.ort,tag:s.tag,std:s.std}:{ort:wuerfel(ORTE),tag:TAGE[(S.n+4)%7],std:12+Math.floor(Math.random()*7)};
+ if(GROSS[t.art]){const st=ganz(t,s),x=fall(f.wer,t.art,!f.such&&!!f.schwindel,1,{...wo,farbe:t.farbe,frisch:st.frisch,inh:st.eigen?{drin:st.eigen}:{motiv:st.motiv}});x.grund.unshift(`${DINGE[t.art].name}: steckte in einem anderen Fundstück (${z.aus}).`);
+  Object.assign(f,x,{beleg:x.beleg||[],klein:true,voll:true,tid:t.id,stueck:st});return true}
  const art=t.art,farbe=t.farbe,P=TEXTE[f.wer],pro=formen('k_'+art),x=KLEIN[art].b.replace('{h}',farbe.h).replace('{d}',FARBEN[farbe.d][1]);
- Object.assign(f,{ding:'k_'+art,art,farbe,tid:t.id,...wo,A:{look:satz(zieh(P.look),{x,...pro}),ort:satz(zieh(P.ort),{o:wo.ort,O:gross(wo.ort),...pro}),zeit:satz(zieh(P.zeit),{t:wo.tag,s:Math.min(22,wo.std+(f.wer=='harms'?harmsDaneben():wuerfel([0,0,0,1,-1])))}),makel:zieh(P.nie),plausch:zieh(f.PL.e)},grund:[`Das Gesuchte steckte in einem anderen Fundstück (${z.aus}). Aussehen und Fundort haben gepasst.`]});return true}
+ Object.assign(f,{voll:false,luegt:false,lug:{},fo:'',ohne:'',ding:'k_'+art,art,farbe,tid:t.id,...wo,A:{look:satz(zieh(P.look),{x,...pro}),ort:satz(zieh(P.ort),{o:wo.ort,O:gross(wo.ort),...pro}),zeit:satz(zieh(P.zeit),{t:wo.tag,s:Math.min(22,wo.std+(f.wer=='harms'?harmsDaneben():wuerfel([0,0,0,1,-1])))}),makel:zieh(P.nie),plausch:zieh(f.PL.e)},grund:[`Das Gesuchte steckte in einem anderen Fundstück (${z.aus}). Aussehen und Fundort haben gepasst.`]});return true}
 const begruende=f=>f.luegt?[...f.beleg].sort((a,b)=>(['trug','name','gesicht'].includes(b[0])||f.gestellt.includes(b[0]))-(['trug','name','gesicht'].includes(a[0])||f.gestellt.includes(a[0]))).slice(0,2).map(x=>x[1]).join('<br>'):f.grund.join(' ');
 const passt=(s,a)=>{const B=BEHAELTER[s.ding];return!!B&&(B.p.includes(a)||!!B.gr?.includes(a)||!!KLEIN[a]?.m&&['koffer','tasche','trompete','spieluhr'].includes(s.ding)||!!KLEIN[a]?.mk&&['koffer','tasche',...(KLEIN[a].k<2?['spieluhr','boerse','trompete']:[])].includes(s.ding))};
 const weggenommen=()=>[...S.dose,...S.verkauft];
@@ -578,8 +586,10 @@ function kisteFuellen(){
  // Etwas Bestimmtes in einen passenden Behälter legen, am liebsten in einen neuen.
  const hinein=(art,x,lieber)=>{const Z=mische(N.kiste.filter(s=>passt(s,art)&&s.drin&&s.drin.length<5)).sort((a,b)=>(a.liegt||0)-(b.liegt||0)||(lieber?faelle.some(f=>f.stueck==b)-faelle.some(f=>f.stueck==a):0));let s=Z[0];
   if(!s){s=stueck('koffer',zuf());s.drin=[];s.eigen=[];const i=N.kiste.length>=7?N.kiste.findIndex(s=>!faelle.some(f=>f.stueck==s)&&!DINGE[s.ding].makaber):-1;i<0?N.kiste.push(s):N.kiste.splice(i,1,s)}
-  s.drin=s.drin.filter(t=>t.art!=art);s.drin.push(kram(art,{fremd:true,...x}))};
- if(N.cases.some(f=>f.klein&&!f.such)&&!fremdes().length)hinein(wuerfel(Object.keys(KLEIN).filter(k=>KLEIN[k].s)),{});
+  s.drin=s.drin.filter(t=>t.art!=art);const t=kram(art,{fremd:true,...x});s.drin.push(t);return t.id};
+ const kf=N.cases.find(f=>f.klein&&!f.such);
+ if(kf&&chance(.5)){const a=wuerfel(Object.keys(GROSS).filter(a=>passtzu(kf,{art:a})&&!N.kiste.some(s=>s.ding==a||s.drin?.some(t=>t.art==a))));if(a){kf.will=hinein(a,{});kf.schwindel=chance(LUEGT[kf.wer]>1?.6:LUEGT[kf.wer]?.35:.15)}}
+ if(kf&&!fremdes().length)hinein(wuerfel(Object.keys(KLEIN).filter(k=>KLEIN[k].s)),{});
  let mk=FUNDPLAN[S.n];if(mk=='erb')mk=S.tote[0]&&'erb_'+S.tote[0];if(mk)hinein(mk,{},chance(.6));
  for(const s of N.kiste){s.eigen??=(s.drin||[]).map(t=>({...t}));if(s.drin&&!s.liegt)s.drin=mische(s.drin)}
  // Jedes Stück behält seinen Platz.
@@ -841,13 +851,15 @@ function fensterKlick(){if(S.n>=6){if(!N.laden){ladenZu();if(K&&K.phase=='verhoe
  if(K?.belauscht&&K.phase=='verhoer'&&!K.fertig){MUSIK.grusel(.5,3);sprich('Sie','Steht da jemand? Nein. Bestimmt nur der Baum.',170);const L=lauf;setTimeout(()=>{if(L==lauf)MUSIK.normal(4)},4500)}}
 
 /* ---------- Ein Kunde ---------- */
-const maxFragen=()=>6+(S.perks.includes('tee')?1:0)+(N?.bonus||0)+(K?.mehr||0);
+// Zu Kleinkram gibt es vier Fragen, stellen darf man drei. Zu allem anderen sechs.
+const winzig=f=>!!f?.klein&&!f.voll;
+const maxFragen=()=>winzig(K)?3:6+(S.perks.includes('tee')?1:0)+(N?.bonus||0)+(K?.mehr||0);
 const uebrig=()=>maxFragen()-K.gestellt.filter(k=>!frei_(k)).length-K.extra;
 // Es trifft am liebsten Leute, die man schon kennt.
 const opferWahl=l=>{const k=l.filter(w=>S.kartei[w]);return wuerfel(k.length?k:l)};
 async function kunde(f,nr){
  K=f;K.extra=0;K.grad??=gradFuer(f);if(f.monster&&fehltNoch(f.wer)&&!f.trug){const x=fehltNoch(f.wer);f.trug=true;f.beleg.unshift(['trug',`${PERSONEN[f.wer].name} vermisst ${formen(x).den} noch immer. Wer hier stand, trug ${formen(x).ihn}.`])}
- const oh=ohneWas(f.wer);if(oh){const L0=lauf;await vorladenOhne(f.wer,oh);if(L0!=lauf)return}if(f.pl){const k=S.kartei[f.wer]??={besuche:0,doppel:0};k.pl=f.pl}K.nr=nr;K.sicht='raum';K.stueck0=null;N.kiste.forEach(s=>s.mark=[]);const P={...PERSONEN[f.wer],...TEXTE[f.wer]},d=DINGE[f.ding],w=formen(f.ding),L=lauf;
+ const oh=ohneWas(f.wer);if(oh){const L0=lauf;await vorladenOhne(f.wer,oh);if(L0!=lauf)return}if(f.pl){const k=S.kartei[f.wer]??={besuche:0,doppel:0};k.pl=f.pl}K.nr=nr;K.sicht='raum';K.stueck0=null;N.kiste.forEach(s=>s.mark=[]);for(const t of [...S.dose,...N.kiste.flatMap(s=>s.drin||[])])if(t.st)t.st.mark=[];const P={...PERSONEN[f.wer],...TEXTE[f.wer]},d=DINGE[f.ding],w=formen(f.ding),L=lauf;
  // Der Nachsprecher hat draußen zugehört: Er sagt alles, was der Kunde vor ihm gesagt hat, mit dessen Stimme.
  N.leih=null;if(f.echo){const v=N.vor;if(!v||v.wer==f.wer){K=null;return}Object.assign(P,TEXTE[v.wer]);for(const k in v.A)if(typeof v.A[k]=='string')f.A[k]=v.A[k];f.lug={};f.vor=v.wer;f.beleg=[['trug',`${P.name} hat Wort für Wort dasselbe gesagt wie vorher ${PERSONEN[v.wer].name}. Nichts davon passte zu ${w.dem}.`]];N.leih=v.wer}
  stimmenVorladen(N.leih||f.wer,Object.values(f.A));gesehen(f.wer,'da');N.war.push(f.wer);N.miene='';
@@ -866,16 +878,16 @@ async function kunde(f,nr){
  sprich(P.name,satz(zieh(P.suche),w),P.stimme);if(N.hinweis){K.meldung=N.hinweis;N.hinweis=''}
  await new Promise(ok=>{K.ok=ok;K.phase='verhoer';K.frei=performance.now()+350;$('#truhe').classList.add('ruft');panel();if(!hell_())fratzen(f)});fratzeWeg();$('#buch')?.remove();if(L!=lauf||N.tot)return;
  K.fertig=true;if(K.geholt)return geholt(f,P);$('#beweis')?.remove();K.sicht='raum';sicht();$('#truhe').classList.remove('ruft');
- const gab=K.gab,falsch=gab&&!f.luegt&&(f.klein?!(K.halt.t?.art==f.art&&K.halt.t.farbe.h==f.farbe.h&&K.halt.t.farbe.d==f.farbe.d):K.halt!=f.stueck),gut=f.geist?!!(K.totsage||gab&&!falsch):f.fehlt?!gab:gab!=f.luegt&&!falsch;
+ const gab=K.gab,falsch=gab&&!f.luegt&&(f.voll?K.halt.t?.id!=f.tid:f.klein?!(K.halt.t?.art==f.art&&K.halt.t.farbe.h==f.farbe.h&&K.halt.t.farbe.d==f.farbe.d):K.halt!=f.stueck),gut=f.geist?!!(K.totsage||gab&&!falsch):f.fehlt?!gab:gab!=f.luegt&&!falsch;
  // Stimmt der Inhalt? Fremdes darf nicht mitgehen, Eigenes nicht fehlen.
- let zusatz='';if(gab&&!falsch&&!f.klein&&!f.geist&&K.halt.drin){const mit=K.halt.drin.filter(t=>!f.inh.drin?.some(x=>x.id==t.id)&&!KLEIN[t.art]?.m),weg=(bekannt(f.inh).drin||[]).filter(t=>!K.halt.drin.some(x=>x.id==t.id));
+ let zusatz='';if(gab&&!falsch&&!winzig(f)&&!f.geist&&K.halt.drin){const mit=K.halt.drin.filter(t=>!f.inh.drin?.some(x=>x.id==t.id)&&!KLEIN[t.art]?.m),weg=(bekannt(f.inh).drin||[]).filter(t=>!K.halt.drin.some(x=>x.id==t.id));
   if(mit.length){const arg=mit.some(t=>KLEIN[t.art]?.mk);N.abzug=(N.abzug||0)+(arg?15:5);zusatz+=` Darin war aber noch etwas Fremdes: ${reihe(mit)}. ${arg&&!f.monster?satz(zieh(AUFREGUNG),{n:P.name}):f.monster?'Das ist jetzt auch weg.':'Das ist jetzt weg.'}`;}
   // Fehlt etwas Eigenes, steht der Besitzer in der nächsten Nacht wieder da. Es geht ihm um das Wertvollste.
   if(!f.luegt&&weg.length){const t=[...weg].sort((a,b)=>(WERT[b.art]||0)-(WERT[a.art]||0))[0];S.aerger.push({wer:f.wer,t});zusatz+=` Zu Hause fehlte dann etwas: ${reihe(weg)}. ${Er(f.wer)} will heute Nacht noch mal nachfragen.`}}
  if(f.begleiter)zusatz+=satz(BEGLEITERWEG,{...seins(f.wer),seinen:weibl(f.wer)?'ihren':'seinen'});
  let dose=false;if(f.zurueck&&!gab){const t=S.dose.find(t=>t.id==f.tid);if(t){dose=true;S.aerger.push({wer:f.wer,t})}}
- if(gab&&!falsch&&f.klein)S.dose=S.dose.filter(t=>t!=K.halt.t);
- if(f.klein&&!f.zurueck&&!gut&&!S.sucher){S.sucher={wer:f.wer,id:f.tid};dose=S.dose.some(t=>t.id==f.tid)}
+ if(gab&&!falsch&&f.klein&&K.halt.t){const id=K.halt.t.id;S.dose=S.dose.filter(t=>t.id!=id);for(const s of N.kiste)if(s.drin)s.drin=s.drin.filter(t=>t.id!=id)}
+ if(f.klein&&!f.luegt&&!f.zurueck&&!gut&&!S.sucher){S.sucher={wer:f.wer,id:f.tid};dose=S.dose.some(t=>t.id==f.tid)}
  if(gab&&!falsch&&!f.klein)N.kiste=N.kiste.filter(s=>s!=K.halt);
  if(f.ding=='saege'&&gab&&!falsch){S.saege=f.monster?'monster':'metzger';if(f.monster)S.zweites=1}
  if(K.totsage&&!f.monster&&!f.geist&&!f.echo)zusatz+=` Sie haben ${namn(f.wer)} für tot erklärt. ${Er(f.wer)} war blass, aber am Leben.`;
@@ -907,7 +919,7 @@ async function kunde(f,nr){
   let neu=mische(alle.filter(x=>!k_.fragen?.includes(x[0]))).sort((a,b)=>(N.fragen||[]).includes(a[0])-(N.fragen||[]).includes(b[0]));if(neu.length<3){neu=[...neu,...mische(alle.filter(x=>!neu.includes(x)&&!(k_.fragen||[]).slice(-3).includes(x[0]))),...alle.filter(x=>!neu.includes(x))];k_.fragen=(k_.fragen||[]).slice(-3)}
   const F=neu.filter((x,i)=>neu.findIndex(y=>y[0]==x[0])==i).slice(0,3);N.fragen=F.map(x=>x[0]);k_.fragen=[...(k_.fragen||[]),...N.fragen];
   const i=await wahl([...F.map(x=>x[1]),wuerfel(TSCHUESS)],`Noch eine Frage, bevor ${er(W)} geht?`);
-  if(i<3){const k=F[i][0],X=EIGEN[W]?.[k]||ABSCHLUSS[W][k],N1=N.cases[N.i+1],warnt=typ=='h'&&k=='gesehen'&&S.n>=4&&N1?.monster&&WARNUNG[W]&&chance(.65),a=warnt?WARNUNG[W]:typ=='h'?(k=='wozu'?(f.klein?zieh(KLEINWOZU[W]):WOZU[f.ding][W]):zieh(X.h)):zieh(X[typ]);
+  if(i<3){const k=F[i][0],X=EIGEN[W]?.[k]||ABSCHLUSS[W][k],N1=N.cases[N.i+1],warnt=typ=='h'&&k=='gesehen'&&S.n>=4&&N1?.monster&&WARNUNG[W]&&chance(.65),a=warnt?WARNUNG[W]:typ=='h'?(k=='wozu'?(winzig(f)?zieh(KLEINWOZU[W]):WOZU[f.ding][W]):zieh(X.h)):zieh(X[typ]);
    if(typ=='b')N.miene=chance(.6)?'nervoes':'';if(warnt)N.miene='nervoes';await sag(P.name,a,P.stimme,wuerfel(TSCHUESS),`Sie fragten: <b>${F[i][1]}</b>`)}
   else if(typ!='h'&&chance(.5))await sag(P.name,zieh(P[spruch]),P.stimme)}
  if(f.monster&&chance(.6)){N.seltsam=true;ruhe();await warte(280);N.seltsam=false;ruhe()}
@@ -944,7 +956,7 @@ async function schreck(w){abbruch++;stimmeAus();$('#blase').hidden=true;$('#pane
  k.className='teil';N.fig=null;$('#haende')?.classList.remove('an');N.koerper='';k.querySelector('i').innerHTML='';k.querySelector('i').dataset.w='';await warte(1100);d.style.opacity='';MUSIK.pegel(laut_());await warte(500)}
 /* Blick in die Schublade und auf das einzelne Stück, alles in der Szene */
 const truheAuf=()=>{piep(200,.2);K.sicht='truhe';K.fragenauf=false;$('#buch')?.remove();sicht()},truheZu=()=>{piep(160,.2);K.sicht='raum';K.halt=null;K.fragenauf=false;sicht()},
- scheinAuf=()=>{MUSIK.klopf(.1);piep(240,.08);K.sicht='schein';K.fragenauf=false;$('#buch')?.remove();sicht()},scheinZu=()=>{MUSIK.klopf(.08);K.sicht=K.halt?K.halt.t?'dose':'ding':'raum';K.fragenauf=false;sicht()};
+ scheinAuf=()=>{MUSIK.klopf(.1);piep(240,.08);K.sicht='schein';K.fragenauf=false;$('#buch')?.remove();sicht()},scheinZu=()=>{MUSIK.klopf(.08);K.sicht=K.halt?K.halt.t&&!K.halt.makel?'dose':'ding':'raum';K.fragenauf=false;sicht()};
 const regalPlatz=()=>{const b=new Set(N.kiste.map(s=>s.platz));return PLAETZE[[7,6,5,4,3,2,1,0].find(i=>!b.has(i))??7]};
 function sicht(){
  if(K.sicht=='truhe'&&N.rumpelt&&K.phase=='verhoer'&&!K.fertig&&zugriff()){K.sicht='raum';return gefahr('truhe')}
@@ -956,10 +968,10 @@ function sicht(){
  n.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{K.halt=N.kiste.find(s=>s.id==x.dataset.s);K.fund='';K.fundnr=null;K.sicht='ding';if(DINGE[K.halt.ding].makaber){spur('saege','In der Schublade lag eine Knochensäge mit dunklen Flecken.');MUSIK.grusel(.35,2);setTimeout(()=>MUSIK.normal(5),2600)}piep(500);sicht();inHand()});
  if($('#b-regal'))$('#b-regal').onclick=()=>{const R=REGALDINGE[S.regal.ding];S.regal=null;regalZeigen();MUSIK.grusel(.3,2);setTimeout(()=>MUSIK.normal(5),2600);K.meldung=R.da;sicht()};
  if($('#b-dose'))$('#b-dose').onclick=()=>{K.halt=null;K.sicht='dose';piep(260,.2);sicht()};
- if(v=='dose'){if($('#b-kreuz'))$('#b-kreuz').onclick=()=>{S.kreuz.an=!S.kreuz.an;piep(S.kreuz.an?784:392,.4,.05,'sine');K.halt=null;K.meldung=KREUZTEXT[S.kreuz.an?'an':'ab'];sicht();stand()};$('#b-zurueck').onclick=()=>{K.halt=null;K.sicht='truhe';piep(300);sicht()};n.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{const t=S.dose.find(t=>t.id==x.dataset.t);K.halt={t,ding:'k_'+t.art,mark:[]};piep(500);sicht()});
+ if(v=='dose'){if($('#b-kreuz'))$('#b-kreuz').onclick=()=>{S.kreuz.an=!S.kreuz.an;piep(S.kreuz.an?784:392,.4,.05,'sine');K.halt=null;K.meldung=KREUZTEXT[S.kreuz.an?'an':'ab'];sicht();stand()};$('#b-zurueck').onclick=()=>{K.halt=null;K.sicht='truhe';piep(300);sicht()};n.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{const t=S.dose.find(t=>t.id==x.dataset.t);K.halt=GROSS[t.art]?ganz(t):{t,ding:'k_'+t.art,mark:[]};K.fund='';K.fundnr=null;piep(500);sicht()});if($('#b-naeher'))$('#b-naeher').onclick=()=>{K.sicht='ding';piep(500);sicht()};
   n.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{einlegen(K.halt.t,N.kiste.find(s=>s.id==b.dataset.in));K.halt=null;sicht()})}
  if(v=='ding'){
-  $('#b-zurueck').onclick=e=>{e.stopPropagation();K.halt=null;K.sicht='truhe';piep(300);sicht()};
+  $('#b-zurueck').onclick=e=>{e.stopPropagation();const t=s.t,x=t&&traeger(t);K.fund='';K.fundnr=null;piep(300);if(x){K.halt=x;sicht();innenZeigen(x);return panel()}K.halt=null;K.sicht=t?'dose':'truhe';sicht()};
   $('#b-tat').onclick=e=>{e.stopPropagation();if(s.ding==K.ding)K.gesehen=true;if(s.drin?.some(t=>t.art=='glocke'))[0,120,240].forEach(t=>setTimeout(()=>piep(1900,.25,.05,'sine'),t));else piep(500);innenZeigen(s);panel()};
   if($('#b-woher'))$('#b-woher').onclick=e=>{e.stopPropagation();const k=$('#b-woher').dataset.woher;$('#b-woher').remove();frage(k)};
   $('#objekt').onclick=e=>{const r=$('#sache').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100,i=s.makel.findIndex((m,i)=>!s.mark.includes(i)&&Math.hypot(m.x-x,m.y-y)<12);
@@ -978,21 +990,21 @@ function einlegen(t,s){S.dose=S.dose.filter(x=>x!=t);const{aus,...x}=t;s.drin.pu
 function herausnehmen(t,s){s.drin=s.drin.filter(x=>x!=t);S.dose.push({...t,aus:DINGE[s.ding].name,wo:t.wo||{ort:s.ort,tag:s.tag,std:s.std}});piep(420,.2);}
 const platzFuer=t=>N.kiste.filter(s=>s.drin&&s.drin.length<6&&passt(s,t.art)).sort((a,b)=>(DINGE[b.ding].name==t.aus)-(DINGE[a.ding].name==t.aus));
 const stueckName=s=>DINGE[s.ding].name+(N.kiste.filter(x=>x.ding==s.ding).length>1?` (${s.farbe.h})`:'');
-const doseAblage=t=>{const Z=platzFuer(t);return`<div class="ablage">${Z.length?'<b>Einlegen in:</b>':''}${Z.map(s=>`<button data-in="${s.id}">${stueckName(s)}</button>`).join('')}</div>`};
+const doseAblage=t=>{const Z=platzFuer(t);return`<div class="ablage">${GROSS[t.art]?'<button id="b-naeher">Untersuchen</button>':''}${Z.length?'<b>Einlegen in:</b>':''}${Z.map(s=>`<button data-in="${s.id}">${stueckName(s)}</button>`).join('')}</div>`};
 // Innenansicht: Kleinkram lässt sich antippen, ansehen, herausnehmen und wieder einlegen.
 function innenZeigen(s){$('#innen')?.remove();const rein=s.drin&&s.drin.length<6?S.dose.filter(t=>passt(s,t.art)):[];
  $('#nah .rechts').insertAdjacentHTML('beforeend',`<div id="innen"><div class="polaroid">${innenBild(s)}</div><div id="kramkarte" hidden></div>${rein.length?'<button id="b-rein">Etwas einlegen</button>':''}<button id="b-innen">Schließen</button></div>`);
  const k=$('#kramkarte'),zu=()=>{$('#innen')?.remove();panel()},neu=()=>{innenZeigen(s);panel()};$('#b-innen').onclick=zu;$('#innen').onclick=e=>{if(e.target.id=='innen')zu()};
  if($('#b-rein'))$('#b-rein').onclick=()=>{k.hidden=false;piep(600);k.innerHTML=`<div><b>Aus der Blechdose:</b><span class="wahl">${rein.map(t=>`<button data-r="${t.id}" aria-label="${gross(nennen(t))} einlegen">${kramBild(t)}</button>`).join('')}</span></div>`;k.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{einlegen(rein.find(t=>t.id==b.dataset.r),s);neu()})};
  $('#innen').querySelectorAll('[data-kram]').forEach(b=>b.onclick=()=>{const t=s.drin.find(t=>t.id==b.dataset.kram),W=WERT[t.art];k.hidden=false;const M=KLEIN[t.art]?.mk?KLEIN[t.art]:null;if(M){spur(t.art,M.spur);MUSIK.grusel(.55,1.2);setTimeout(()=>MUSIK.normal(6),3200);piep(90,.8,.08,'sawtooth')}else piep(600);
-  k.innerHTML=`<i>${kramBild(t)}</i><div><b>${gross(nennen(t))}${S.n>=2?`<small>${W?`Schätzwert: ca. ${W} Euro`:'Wertlos'}</small>`:''}</b>${M?`<p>${M.fund}</p>`:''}<span>${S.n>=2?'<button id="b-raus">In die Dose</button>':''}<button id="b-drin">Lassen</button></span></div>`;
-  $('#b-drin').onclick=()=>k.hidden=true;if($('#b-raus'))$('#b-raus').onclick=()=>{herausnehmen(t,s);neu()}})}
+  k.innerHTML=`<i>${kramBild(t)}</i><div><b>${gross(nennen(t))}${S.n>=2?`<small>${W?`Schätzwert: ca. ${W} Euro`:'Wertlos'}</small>`:''}</b>${M?`<p>${M.fund}</p>`:''}<span>${GROSS[t.art]?'<button id="b-naeher">Untersuchen</button>':''}${S.n>=2?'<button id="b-raus">In die Dose</button>':''}<button id="b-drin">Lassen</button></span></div>`;
+  $('#b-drin').onclick=()=>k.hidden=true;if($('#b-naeher'))$('#b-naeher').onclick=()=>{K.halt=ganz(t,s);K.fund='';K.fundnr=null;K.sicht='ding';piep(500);sicht()};if($('#b-raus'))$('#b-raus').onclick=()=>{herausnehmen(t,s);neu()}})}
 const makelSvg=s=>svg(100,100,s.makel.map((m,i)=>`<g transform="translate(${m.x} ${m.y}) scale(${m.auff?1:.62})" opacity="${m.auff||S.perks.includes('lupe')||s.mark.includes(i)?1:.55}">${MAKEL[m.art](m.fb)}</g>${s.mark.includes(i)?c(m.x,m.y,12,'none','stroke="#e2483d" stroke-width="2"'):''}`).join(''));
 function hinweis(t){K.meldung=t;panel()}
 function tipp(){
  if(K.meldung)return K.meldung;
  const h=K.halt;
- if(K.klein&&(S.kleintipp??=S.n)==S.n&&!(h?.t))return K.sicht=='raum'?'So etwas Kleines steckt meistens in einem anderen Fundstück oder in der Blechdose.':K.sicht=='dose'?'Tippen Sie das passende Teil an, dann hängt es als Foto am Abholschein.':'Schauen Sie in die Behälter. Was Sie finden, legen Sie in die Blechdose. Von dort geht es an den Kunden.';
+ if(K.klein&&(S.kleintipp??=S.n)==S.n&&!(h?.t))return K.sicht=='raum'?(K.voll?'Nicht in der Schublade zu sehen? Vielleicht steckt es in einer Tasche, einem Koffer oder in der Blechdose.':'So etwas Kleines steckt meistens in einem anderen Fundstück oder in der Blechdose.'):K.sicht=='dose'?'Tippen Sie das passende Teil an, dann hängt es als Foto am Abholschein.':K.voll?'Antippen, dann „Untersuchen“. Danach geht es wie immer weiter.':'Schauen Sie in die Behälter. Was Sie finden, legen Sie in die Blechdose. Von dort geht es an den Kunden.';
  if(S.n>1||K.nr>0)return S.n==2&&K.nr==0&&K.sicht=='truhe'?'Manchmal liegt etwas doppelt in der Schublade. Vergleichen Sie Farbe, Zettel und Makel.':'';
  if(K.sicht=='raum'&&!K.gesehen)return'Heidi: Ziehen Sie unten die Schublade „Fundsachen“ auf.';
  if(K.sicht=='schein'&&!h)return'Heidi: Auf den Schein gehört noch das Foto. Holen Sie erst das Stück aus der Schublade.';
@@ -1006,7 +1018,7 @@ function tipp(){
 function fragen(){const duz=duzt(K.wer),F=formen(K.ding),d=DINGE[K.ding],h=K.halt&&K.halt.ding==K.ding?K.halt:null,l=[['look',`Wie sieht ${F.er} aus?`]];if(!d.klein)l.push(['makel','Gibt es irgendwelche Makel?']);
  if((K.gesehen||BEHAELTER[K.ding])&&!d.klein)l.push(['spezial',duz&&K.ding=='buch'?'Was benutzt du als Lesezeichen?':INHALTFRAGE[K.ding]]);l.push(['ort',`Wo ${duz?'hast du':'haben Sie'} ${F.ihn} verloren?`],['zeit','Wann war das?']);if(S.n>=3)l.push(['plausch',K.pl]);if(K.fo)l.push(['ohne',K.fo]);if(seherin()&&K.gestellt.includes('plausch'))l.push(...SEHERIN.fragen);
  if(K.wieder)l.push(['beweis',duz?'Hast du einen Beweis?':'Haben Sie einen Beweis?']);if(h)h.mark.forEach(i=>l.push([(h.doppel?'v':'m')+i,`${h.makel[i].obs} Woher kommt das?`]));
- if(N.kamera&&!K.gefilmt)l.push(['x_kam','Kamera ansehen']);if(N.kaffee)l.push(['x_kaffee','Kaffee anbieten']);if(N.spiegel)l.push(['x_spiegel','In den Spiegel schauen']);if(N.brandt)l.push(['x_brandt','Kommissarin Brandt anrufen']);if(N.vogtfrage)l.push(['x_vogt','Vogt fragen']);
+ if(N.kamera&&!K.gefilmt)l.push(['x_kam','Kamera ansehen']);if(N.kaffee&&!winzig(K))l.push(['x_kaffee','Kaffee anbieten']);if(N.spiegel)l.push(['x_spiegel','In den Spiegel schauen']);if(N.brandt)l.push(['x_brandt','Kommissarin Brandt anrufen']);if(N.vogtfrage)l.push(['x_vogt','Vogt fragen']);
  // Jede Frage behält ihren Platz. Neue kommen hinten dran, gestellte werden nur abgehakt.
  K.plaetze??=[];for(const x of l)if(!K.plaetze.some(y=>y[0]==x[0]))K.plaetze.push(x);return K.plaetze}
 function beweisfoto(){const d=DINGE[K.ding],m=d.makel[0];$('#beweis')?.remove();haupt.insertAdjacentHTML('beforeend',`<div id="beweis" role="button" tabindex="0" aria-label="Foto schließen"><div><i>${bild(K.wer+'_froh')}</i><b>${dingBild(K.ding,K.farbe)}<span>${makelSvg({makel:[m],mark:[]})}</span></b></div></div>`);$('#beweis').onclick=()=>$('#beweis').remove()}
@@ -1025,7 +1037,7 @@ function antwort(k){if(seherin()&&(k=='plausch'||frei_(k)))return[sehen(k),0];co
  if(k[0]=='v')return K.luegt?[zieh(T.alt),1]:[satz(zieh(T.nicht),formen(K.ding)),0];
  return[K.A[k],K.lug?.[k]]}
 // Alles, was man selbst am Stück entdeckt hat, bleibt nachlesbar.
-function notizen(){const da=N.kiste.filter(s=>s.ding==K.ding&&(s.mark.length||K.gesehen));if(!da.length)return'';
+function notizen(){const da=[...N.kiste,...(K.voll?[K.stueck]:[])].filter(s=>s.ding==K.ding&&(s.mark.length||K.gesehen));if(!da.length)return'';
  return`<div><b>Selbst entdeckt</b>${da.map(s=>`<div class="notiz fundnotiz">${K.gesehen?`<i class="klein">${innenBild(s)}</i>`:''}<div>${da.length>1?`<b>${gross(s.farbe.h)}</b>`:''}${s.mark.map(i=>s.makel[i].obs).join('<br>')||'Noch keine Makel gefunden.'}</div></div>`).join('')}</div>`}
 // Alles liegt auf dem Tresen: links Notizblock, Fragen und Schublade, rechts die Entscheidung. Jeder Knopf behält seinen Platz.
 const TOTWORT=()=>S.n>6&&S.metzgertot||S.tote.some(gefunden); // erst wenn ein Todesfall bekannt ist, dann aber bei jedem

@@ -35,3 +35,9 @@
 #panel .alarm.tuerzu{left:calc(var(--wl) + var(--ww)*.83);bottom:calc(var(--wb) + var(--ww)/1.5*.56)}
 .duster.buero .rand_,.duster.buero .blau_{-webkit-mask:radial-gradient(ellipse 17% 34% at 88.5% 66%,rgba(0,0,0,.25) 20%,#000 100%);mask:radial-gradient(ellipse 17% 34% at 88.5% 66%,rgba(0,0,0,.25) 20%,#000 100%)}
 #buehne:has(#welt.dunkel) .duster.buero i,#buehne:has(#lampe:empty) .duster.buero i{-webkit-mask:none;mask:none}
+
+/* Wer am Zimmerfenster steht, steht draußen: nur in den vier Scheiben zu sehen, hinter Rahmen, Griff und Vorhang. */
+.spukding.hinterglas{clip-path:polygon(10.0% 0.0%,48.3% 0.0%,48.3% 50.1%,0.2% 50.1%,6.1% 22.1%,10.0% 0.0%,53.5% 0.0%,91.7% 0.0%,95.4% 18.0%,100.0% 38.6%,100.0% 50.1%,53.5% 50.1%,53.5% 0.0%,53.5% 54.3%,100.0% 54.3%,100.0% 100.0%,53.5% 100.0%,53.5% 54.3%,48.3% 54.3%,48.3% 100.0%,0.2% 100.0%,0.2% 54.3%,48.3% 54.3%,53.5% 54.3%,53.5% 0.0%,10.0% 0.0%);overflow:hidden}
+.spukding.hinterglas i{position:absolute;left:4%;top:26%;width:62%;height:120%;display:block;filter:brightness(.62) saturate(.7) blur(.6px);opacity:.93}
+.spukding.hinterglas i>*{width:100%;height:100%;object-fit:contain;object-position:50% 0}
+.spukding.hinterglas::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(190,215,255,.16) 38% 44%,transparent 52% 70%,rgba(190,215,255,.1) 76% 79%,transparent 84%)}
