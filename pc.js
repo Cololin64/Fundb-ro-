@@ -15,15 +15,19 @@ async function wechsel(art,tausch,x={}){if(RUHE_)return tausch();if(vorhangZu)re
 // Das Logo liegt als eigenes Element darüber und wächst mit, dadurch bleibt es scharf und landet genau dort, wo es auf dem PC weitergeht.
 const BOOTBILD=text=>`<div class="logo">${['r','g','b','y'].map((k,i)=>`<i class="${k}" style="--i:${i}"></i>`).join('')}</div><b>Closed Dows</b><small>${text} …</small><div class="balken"><i></i></div>`;
 const GLAS={l:.748,t:.406,b:.077,h:.109}; // Mattscheibe im Zimmerbild
+// Weiche Kurve wie cubic-bezier in CSS. fahrt ruft f(0..1) in jedem Bild auf.
+const kurve=(a,b,c,d)=>t=>{let l=0,h=1,u=t;for(let i=0;i<18;i++){const x=3*(1-u)*(1-u)*u*a+3*(1-u)*u*u*c+u*u*u;if(x<t)l=u;else h=u;u=(l+h)/2}return 3*(1-u)*(1-u)*u*b+3*(1-u)*u*u*d+u*u*u};
+const fahrt=(ms,k,f)=>new Promise(ok=>{let t0=0;const schritt=t=>{t0||=t;const x=Math.min(1,(t-t0)/ms);f(k(x));x<1?requestAnimationFrame(schritt):ok()};requestAnimationFrame(schritt);setTimeout(()=>{f(1);ok()},ms+1200)});
 async function inDenSchirm(dann,x={}){const w=document.querySelector('.zuhause #welt');if(RUHE_||!w)return dann();if(w.classList.contains('hinein'))return;w.classList.add('hinein');document.querySelector('#panel')?.classList.add('weg');
  const R=w.getBoundingClientRect(),p=document.createElement('div');p.id='pc';p.style.visibility='hidden';p.innerHTML=`<div class="monitor"><div id="schirm">${x.erst?`<div id="boot" class="zwei_ steht">${BOOTBILD(x.text)}</div>`:''}</div><div class="kinn"></div></div>`;
  document.querySelector('#haupt').append(p);const T=p.querySelector('#schirm').getBoundingClientRect(),l=p.querySelector('.logo')?.getBoundingClientRect();p.remove();
  const gx=R.left+R.width*(GLAS.l+GLAS.b/2),gy=R.top+R.height*(GLAS.t+GLAS.h/2),gb=R.width*GLAS.b,gh=R.height*GLAS.h,s=Math.max(T.width/gb,T.height/gh)*1.02;
- for(const[k,v]of[['--s',s],['--tx',T.left+T.width/2-gx+'px'],['--ty',T.top+T.height/2-gy+'px']])w.style.setProperty(k,v);
+ const tx=T.left+T.width/2-gx,ty=T.top+T.height/2-gy;let x0=0,y0=0,s0=1;
  const m=document.createElement('div');m.className='matt '+(x.erst?'erst':'');m.innerHTML=x.erst?'':x.tapete?.()||'';w.append(m);x.ton?.roehre(true);
- let e=null;if(l){e=document.createElement('div');e.className='anlauf';e.innerHTML=BOOTBILD('').split('<b>')[0];for(const[k,v]of[['left',l.left+'px'],['top',l.top+'px'],['--s0',gh*.52/l.height],['--x0',gx-l.left-l.width/2+'px'],['--y0',gy-l.top-l.height/2+'px']])k[0]=='-'?e.style.setProperty(k,v):e.style[k]=v;document.body.append(e);for(let i=0;i<4;i++)setTimeout(()=>e.isConnected&&x.ton?.klopf(.07),420+i*150)}
- await kurz_(x.erst?1500:1000);dann();if(e){await kurz_(60);e.remove()}}
-const ausDemSchirm=()=>{const w=document.querySelector('.zuhause #welt');if(!w||RUHE_)return;w.classList.add('heraus');setTimeout(()=>w.classList.remove('heraus'),950)};
+ let e=null;if(l){e=document.createElement('div');e.className='anlauf';e.innerHTML=BOOTBILD('').split('<b>')[0];e.style.left=l.left+'px';e.style.top=l.top+'px';s0=gh*.52/l.height;x0=gx-l.left-l.width/2;y0=gy-l.top-l.height/2;e.style.transform=`translate(${x0}px,${y0}px) scale(${s0})`;document.body.append(e);for(let i=0;i<4;i++)setTimeout(()=>e.isConnected&&x.ton?.klopf(.07),420+i*150)}
+ await kurz_(x.erst?560:200);
+ await fahrt(x.erst?940:780,kurve(.6,0,.25,1),q=>{if(!w.isConnected)return;w.style.transform=`translate(${tx*q}px,${ty*q}px) scale(${1+(s-1)*q})`;if(e)e.style.transform=`translate(${x0*(1-q)}px,${y0*(1-q)}px) scale(${s0+(1-s0)*q})`});dann();if(e){await kurz_(60);e.remove()}}
+const ausDemSchirm=()=>{const w=document.querySelector('.zuhause #welt');if(!w||RUHE_)return;w.classList.add('heraus');w.style.transform='scale(11)';fahrt(860,kurve(.12,.6,.25,1),q=>{w.style.transform=q<1?`scale(${11-10*q})`:''}).then(()=>w.classList.remove('heraus'))};
 // Titelkarte am Anfang jeder Schicht. bereit = Versprechen, dass alle Bilder geladen sind.
 const WETTERWORT={klar:'Sternklar',regen:'Es regnet',schnee:'Es schneit',nebel:'Nebel',gewitter:'Gewitter'};
 async function nachtkarte(n,wetter,himmel,bereit){const k=document.createElement('div');k.className='nachtkarte';

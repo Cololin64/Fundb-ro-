@@ -139,3 +139,6 @@ ENDEN.feierabend.x[1]=ENDEN.feierabend.x[1].replace('Sie schließen das Fenster'
 const AUFREGUNG=['{n} hat sehr laut geschrien.','{n} hat die Polizei gerufen und danach den Pfarrer.','{n} will nie wieder etwas verlieren.'];
 REGELN.push('Was liegen bleibt, <b>liegt morgen noch in der Truhe</b>. Nach ein paar Tagen kommt es ins Lager.');
 const ICON_NEU={akte:r(14,12,72,78,'#c9a26a',4)+r(24,20,52,62,'#fff6de',2)+c(44,44,13,'#cfe6f2')+p('M54 54L68 70','none','stroke-width="7"')+p('M32 28H66M32 72H48','none','stroke-width="3"')};
+
+// Verfall der Toten: drei Schichten je Gesicht, erzeugt von verfall.py
+for(const w of['blum','kern','nico','niklas','yildiz','albrecht','pfeiffer','harms','ida','metzger','kowalski','nguyen','anselm','lauenstein','rosalba','fridolin','haeberle','huber','mira','kevin'])for(const t of[1,2,3])FERTIG.add(w+'_tot'+t);

@@ -18,6 +18,8 @@ const darf=(wer,ding)=>{const k=KREIS[ding];return!k||k==ALLE||k.includes(wer)};
 
 /* ---------- Zeichen auf Anhängern und in Schneekugeln. Jedes passt scheinbar zu jemandem, es heißt aber nichts. ---------- */
 const ZEICHEN={
+ krone:p('M16 78V30L34 50L50 20L66 50L84 30V78Z','#ffc93c')+r(16,70,68,14,'#e8a91c',3)+c(50,20,5,'#e2483d')+c(16,28,5,'#e2483d')+c(84,28,5,'#e2483d')+c(50,58,5,'#3b82c4'),
+ stern:p('M50 8L62 37L93 40L69 60L77 91L50 74L23 91L31 60L7 40L38 37Z','#ffc93c')+p('M50 26V60','none','stroke="#fff3c4" stroke-width="4" opacity=".7"'),
  anker:c(50,20,9,'none','stroke-width="8"')+p('M50 29V84M30 42H70M18 60Q22 86 50 86Q78 86 82 60','none','stroke-width="8"'),
  bus:r(8,26,84,48,'#d8352b',7)+r(16,34,16,16,'#cdeee8',2)+r(37,34,16,16,'#cdeee8',2)+r(58,34,16,16,'#cdeee8',2)+r(79,34,9,30,'#cdeee8',2)+p('M8 58H78','none','stroke-width="3"')+c(28,76,9,'#4a4452')+c(72,76,9,'#4a4452'),
  pferd:p('M30 88H74V80Q68 74 70 58Q72 26 48 14L46 24L36 28Q26 40 20 54Q22 64 32 62L46 54Q48 66 36 78L30 82Z','#f0dfb8')+c(45,36,3.4,INK)+p('M56 22Q66 36 62 56','none','stroke-width="3"'),

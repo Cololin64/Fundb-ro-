@@ -102,14 +102,23 @@ const stimmenVorladen=(wer,texte)=>{if(!AC||!STIMMLAGE[wer])return;const D=new S
 const vertont=(wer,l,fuell)=>{if(!STIMMLAGE[wer])return l;const m=l.filter(t=>schnipsel(wer,fuell(t)));return m.length?m:null};
 let stimmeAus=()=>{};
 // Spielt die Schnipsel nacheinander. Gibt Dauer und eine Lautstärke-Anzeige für den Mund zurück, oder null.
-// falsch (0 bis 1): So klingt es, wenn etwas eine Stimme nur nachmacht. Ein bisschen zu langsam, die Tonhöhe schwankt, Pausen an falschen Stellen, und darunter redet leise noch etwas mit.
+// haspler: So verrät sich, wer eine Stimme nur nachmacht. Sie klingt ganz normal, aber an ein, zwei Stellen rutscht sie kurz weg wie im Stimmbruch oder verhakt sich.
+const lautBei=(b,t)=>{const d=b.getChannelData(0),i=Math.floor(t*b.sampleRate),n=Math.floor(.03*b.sampleRate);let m=0;for(let k=Math.max(0,i-n);k<Math.min(d.length,i+n);k+=8)m=Math.max(m,Math.abs(d[k]));return m};
 async function stimme(wer,text,o={}){const L=AC&&schnipsel(wer,text);if(!L?.length)return null;
  const B=await Promise.all(L.map(x=>tonLaden(x[0])));if(B.some(b=>!b))return null;stimmeAus();
- const F=o.falsch||0,v=AC.createGain(),a=AC.createAnalyser(),Q=[],tempo=(o.tief?.8:1)*(1-.04*F);v.gain.value=o.laut??1;a.fftSize=512;v.connect(a).connect(AC.destination);let t=AC.currentTime+.02;const t0=t;
- let schwank=null,unten=null;if(F){const l=AC.createOscillator();l.frequency.value=.7+Math.random()*.5;schwank=AC.createGain();schwank.gain.value=.017*F;l.connect(schwank);l.start(t);Q.push(l);unten=AC.createBiquadFilter();unten.type='lowpass';unten.frequency.value=1300;const g=AC.createGain();g.gain.value=.3*F;unten.connect(g).connect(v)}
- L.forEach((x,i)=>{const q=AC.createBufferSource(),an=Math.max(0,x[1]-.01),lang=x[2]+.08;q.buffer=B[i];q.playbackRate.value=tempo;q.connect(v);q.start(Math.max(0,t-.01),an,lang);Q.push(q);
-  if(F){schwank.connect(q.playbackRate);const z=AC.createBufferSource();z.buffer=B[i];z.playbackRate.value=tempo*.93;z.connect(unten);z.start(t+.035,an,lang);Q.push(z)}
-  t+=x[2]/tempo+(x[3]??.14)+(F&&i<L.length-1&&Math.random()<.45*F?.15+Math.random()*.35:0)});
+ const v=AC.createGain(),a=AC.createAnalyser(),Q=[],tempo=o.tief?.8:1;v.gain.value=o.laut??1;a.fftSize=512;v.connect(a).connect(AC.destination);let t=AC.currentTime+.02;const t0=t;
+ const lang_=L.map((x,i)=>[x[2],i]).filter(([d])=>d>.55).sort(()=>Math.random()-.5).slice(0,o.haspler||0).map(x=>x[1]),wo={};
+ for(const i of lang_){let best=null;for(let k=0;k<9;k++){const p=.2+Math.random()*Math.max(.05,L[i][2]-.42),m=lautBei(B[i],Math.max(0,L[i][1]-.01)+p);if(!best||m>best[1])best=[p,m]}if(best[1]>.05)wo[i]=best[0]}
+ // Ein Stück der Aufnahme abspielen, Ränder weich
+ const stueck_=(b,wann,ab,dauer,rate=tempo)=>{const q=AC.createBufferSource(),g=AC.createGain(),d=dauer/rate;q.buffer=b;q.playbackRate.value=rate;g.gain.setValueAtTime(0,wann);g.gain.linearRampToValueAtTime(1,wann+.008);g.gain.setValueAtTime(1,Math.max(wann+.009,wann+d-.01));g.gain.linearRampToValueAtTime(0,wann+d);q.connect(g).connect(v);q.start(wann,ab,dauer+.02);q.stop(wann+d+.02);Q.push(q);return d};
+ L.forEach((x,i)=>{const an=Math.max(0,x[1]-.01),lang=x[2]+.08,b=B[i],st=Math.max(0,t-.01);
+  if(wo[i]!=null){const p=wo[i];let w=st;
+   if(Math.random()<.62){ // Stimmbruch: Die Stimme kippt für einen Wimpernschlag nach oben, manchmal nach unten
+    const q=AC.createBufferSource(),r=q.playbackRate,k=Math.random()<.7?1.42+Math.random()*.22:.7,d=.1+Math.random()*.07,s0=w+p/tempo;q.buffer=b;r.setValueAtTime(tempo,w);r.setValueAtTime(tempo,s0);r.linearRampToValueAtTime(tempo*k,s0+.025);r.setValueAtTime(tempo*k,s0+.025+d);r.linearRampToValueAtTime(tempo*(k>1?.94:1.03),s0+.055+d);r.linearRampToValueAtTime(tempo,s0+.16+d);q.connect(v);q.start(w,an,lang);Q.push(q);t-=(k-1)*(d+.03)}
+   else{ // Haspler: Eine Silbe verhakt sich und kommt noch einmal
+    const h=.085+Math.random()*.05;w+=stueck_(b,w,an,p)-.008;w+=stueck_(b,w,an+p-h,h)-.004;if(Math.random()<.4){w+=stueck_(b,w,an+p-h,h)-.004;t+=h/tempo}stueck_(b,w,an+p-h,lang-p+h);t+=2*h/tempo-.02}}
+  else{const q=AC.createBufferSource();q.buffer=b;q.playbackRate.value=tempo;q.connect(v);q.start(st,an,lang);Q.push(q)}
+  t+=x[2]/tempo+(x[3]??.14)});
  const D=new Uint8Array(a.fftSize);const dauer=t-t0-Math.max(0,L.at(-1)[3]??0);MUSIK.leiser(true);const wieder=setTimeout(()=>MUSIK.leiser(false),dauer*1000+250);
  stimmeAus=()=>{clearTimeout(wieder);MUSIK.leiser(false);v.gain.setTargetAtTime(0,AC.currentTime,.012);for(const q of Q)try{q.stop(AC.currentTime+.08)}catch{}stimmeAus=()=>{}};
  return{dauer,pegel:()=>{a.getByteTimeDomainData(D);let m=0;for(const x of D)m=Math.max(m,Math.abs(x-128));return m/128}}}
