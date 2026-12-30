@@ -1,5 +1,5 @@
 // Aussehen des Computers („Closed Dows“) und alle Übergänge zwischen den Szenen. Die Bedienung des PCs steht in spiel.js.
-const RUHE_=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const RUHE_=RUHIG;
 const kurz_=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- Übergänge ----------

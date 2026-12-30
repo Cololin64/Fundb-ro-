@@ -146,7 +146,7 @@
 }
 @keyframes vonrechts{from{transform:translateX(60%);opacity:.3}}
 @media(max-height:560px){.monitor{grid-template-rows:minmax(0,1fr) 30px;padding:8px 10px 0}#pc{padding-bottom:4px}#icons i{width:34px;height:34px}#icons button{width:82px;font-size:12px;padding:3px 2px}#b-pcaus{min-height:28px}}
-@media(prefers-reduced-motion:reduce){.strahl,#boot .strahl{display:none}}
+html.ruhig .strahl{display:none}
 
 /* ---------- Dienstbedarf: Abteilungen, Sparziel, großes Plakat ---------- */
 .f-shop h3{margin:18px 0 9px;font-size:20px}.kasse .ziel>:last-child,.f-shop button{white-space:nowrap}.kasse .ziel{flex:1 0 100%;display:flex;justify-content:space-between;gap:10px;margin-top:6px;padding:5px 14px;border:2.5px solid var(--ink);border-radius:99px;font-size:15px;background:linear-gradient(90deg,#8fdc9f var(--voll),#fffaf0 0)}

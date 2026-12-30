@@ -28,4 +28,3 @@
 .ansage{border-left:0;background:#eee4cc;border-radius:8px;padding:9px 12px;margin:8px 0 12px}.ansage p{margin:0}.ansage p+p,.ansage p+small{margin-top:6px}.ansage small{display:block;font-size:13px;opacity:.75}.ansage.ja{background:#2b1d3a;color:#fff6de}
 .schutzliste small{min-height:1.2em;font-size:11.500px;line-height:1.15;opacity:.85}.schutzliste button.tot{opacity:.5;filter:grayscale(1)}.schutzliste button.tickt{background:#ffe9ad}.schutzliste button.sicher{background:#d5ecc8}.schutzliste button.tickt[aria-pressed=true],.schutzliste button.sicher[aria-pressed=true]{background:#2b1d3a}
 .swahl{border:2px solid #2b1d3a;border-radius:10px;padding:10px 12px;margin-top:10px;background:#fffaf0}.swahl b{font:800 17px Grandstander,sans-serif}.swahl p{margin:4px 0 8px}.swahl button:disabled{opacity:.55}
-@media(prefers-reduced-motion:reduce){.spinne,.murmel,.motten i,.gaenger,#fenster .gaenger svg,.voegel i{animation-duration:.01s!important}}
