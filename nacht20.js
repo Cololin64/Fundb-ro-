@@ -122,4 +122,4 @@ BRANDT.geist=['„{n} liegt hier bei uns. Aber hören Sie: Ein gewisser Vogt hat
 
 const VOGTREGELN=['<b>Vogt:</b> Kennt Ort und Tag, aber nicht die Uhrzeit? Geliehenes Gesicht. Ablehnen.','<b>Vogt:</b> Kennt die Uhrzeit auf die Minute, aber sonst fast nichts? Wirklich tot. Geben Sie die Sachen heraus.'];
 FEHLTGRUND.begleiter='Zuletzt gesehen vor Ihrem Tresen. Von dort führen Fußspuren weg. Zwei Paar, sehr dicht hintereinander.';
-for(const w of['vogt','vogtuhr']){HALS[w]=.264;for(const q of['steht','steht_auf','redet','laeuft','seltsam','froh','nervoes','nervoes_auf','ertappt','ertappt_auf','sauer','sauer_auf'])FERTIG.add(w+'_'+q)}
+for(const w of['vogt','vogtuhr']){HALS[w]=.28;for(const q of['denkt','verschraenkt','zuckt','stuetzt','steht','steht_auf','redet','laeuft','seltsam','froh','nervoes','nervoes_auf','ertappt','ertappt_auf','sauer','sauer_auf'])FERTIG.add(w+'_'+q)}

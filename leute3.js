@@ -2,7 +2,7 @@
    wer schönere Bilder hat, ersetzt einfach die Dateien. Texte stehen kompakt mit | getrennt. ab = erste Nacht, in der jemand auftauchen kann. */
 const _t=s=>s.split('|').map(x=>x.trim());
 const AB={};
-const HANDPOSEN=new Set(['kowalski','anselm','lauenstein','fridolin','haeberle','huber','mira','kevin']); // für diese gibt es Collins Bilder mit allen Posen
+const HANDPOSEN=new Set(['kowalski','anselm','lauenstein','fridolin','haeberle','huber','mira','kevin','rosalba','nguyen']); // für diese gibt es Collins Bilder mit allen Posen
 function neuerKunde(w,o){
  PERSONEN[w]={name:o.name,stimme:o.stimme,...(o.du?{du:1}:{}),...(o.w?{w:1}:{})};AB[w]=o.ab;LUEGT[w]=o.luegt;HALS[w]=.264;for(const q of GESICHTER)FERTIG.add(w+'_'+q);if(HANDPOSEN.has(w))for(const q of['denkt','verschraenkt','zuckt','stuetzt'])FERTIG.add(w+'_'+q);
  const T=Object.fromEntries(Object.entries(o.T).map(([k,v])=>[k,_t(v)]));EHRLICHWEG[w]=T.weg;T.weg=T.weg_b;delete T.weg_b;ZEITLOS[w]=T.genau;TEXTE[w]=T;
@@ -496,4 +496,4 @@ O:{m:'Trug ein gelbes Shirt und ein rotes Stirnband.|Nannte jeden Champ.|Blieb z
 erb:{g:'n',w:'rotes Stirnband, steif getrocknet',fund:'Es war nicht immer rot. An einer Stelle ist es noch weiß.',spur:'Ein Stirnband. Rot geworden, nicht rot gekauft.',bild:p('M10 44Q50 20 90 44L88 62Q50 40 12 62Z','#8c1f2a')+p('M12 62Q50 84 88 62L90 46Q50 66 10 46Z','#a02c30')+p('M62 58L80 54L82 64L66 70Z','#efe6da')+p('M24 66V78M34 71V88M46 73V82','none','stroke="#8c1f2a" stroke-width="4"')}});
 
 /* Wer im Kreis dazugekommen ist, steht oben bei G. Mitleid mit dem Kalender: Vor Nacht „ab“ kommt niemand. */
-Object.assign(HALS,{kowalski:.283,lauenstein:.3,fridolin:.312,huber:.345,mira:.285}); // Kopfbild in Mails und Kartei: bis unters Kinn
+Object.assign(HALS,{kowalski:.283,lauenstein:.3,fridolin:.312,huber:.345,mira:.285,nguyen:.272}); // Kopfbild in Mails und Kartei: bis unters Kinn
