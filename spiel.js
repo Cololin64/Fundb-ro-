@@ -4,7 +4,7 @@ const wuerfel=a=>a[Math.floor(Math.random()*a.length)], chance=x=>Math.random()<
 const mische=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const warte=ms=>new Promise(r=>setTimeout(r,ms));
-const NEU=()=>({n:1,anom:[],ziel:0,griff:0,erloest:[],verbrannt:[],kreuz:null,phase:'abend',wasser:1,geld:0,perks:[],lampe:true,offen:[],z:null,sucher:null,dose:[],durch:0,wissen:false,privat:['foto','pflanze'],stapel:mische(Object.keys(DINGE).filter(k=>k!='schluessel'&&!DINGE[k].klein&&!DINGE[k].makaber&&!DINGE[k].pers)),ohne:{},persdran:[],geklaert:{},gemeldet:0,post:[],taeter:0,alt:[],kiste:[],rest:[],tote:[],verdacht:[],spuren:[],totseit:{},wegen:{},maske:{},verfall:{},metzgertot:false,tabu:0,groll:0,saege:'',gierig:0,bericht:[],fehler:0,gelesen:[],nr:1000,verkauft:[],aerger:[],spaeter:null,taten:0,kartei:{},ereignisse:{},katze:false,pfeife:false,zettel:false,nein:0,fensterauf:0,offeneNaechte:0});
+const NEU=()=>({n:1,verreist:[],gerettet:0,jagd:null,heim:null,weg:'',seiten:[],vermisstfrei:0,anom:[],ziel:0,griff:0,erloest:[],verbrannt:[],kreuz:null,phase:'abend',wasser:1,geld:0,perks:[],lampe:true,offen:[],z:null,sucher:null,dose:[],durch:0,wissen:false,privat:['foto','pflanze'],stapel:mische(Object.keys(DINGE).filter(k=>k!='schluessel'&&!DINGE[k].klein&&!DINGE[k].makaber&&!DINGE[k].pers)),ohne:{},persdran:[],geklaert:{},gemeldet:0,post:[],taeter:0,alt:[],kiste:[],rest:[],tote:[],verdacht:[],spuren:[],totseit:{},wegen:{},maske:{},verfall:{},metzgertot:false,tabu:0,groll:0,saege:'',gierig:0,bericht:[],fehler:0,gelesen:[],nr:1000,verkauft:[],aerger:[],spaeter:null,taten:0,kartei:{},ereignisse:{},katze:false,pfeife:false,zettel:false,nein:0,fensterauf:0,offeneNaechte:0});
 let S=NEU(), K=null, N=null, lauf=0;
 const KEY='fundbuero-v6';
 const sichern=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -17,20 +17,22 @@ const weiterspielen=alt=>{const s={...NEU(),...alt};for(const k of NEU().stapel)
 let tonAn=true; // die Musik selbst steckt in musik.js
 const piep=(f,d=.08,v=.04,typ='triangle')=>{if(!AC||!tonAn)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=typ;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start();o.stop(t+d)};
 let tonArt=0; // 0 alles, 1 nur Geräusche, 2 stumm
-const tonWechsel=()=>{tonArt=(tonArt+1)%3;tonAn=tonArt<2;if(!tonAn)stimmeAus();MUSIK.an(!tonArt);MUSIK.geraeusche(tonAn)};
+const tonWechsel=()=>{tonArt=(tonArt+1)%3;tonAn=tonArt<2;DUNKELTON.an(tonAn);if(!tonAn)stimmeAus();MUSIK.an(!tonArt);MUSIK.geraeusche(tonAn)};
 const grummel=()=>{piep(55,1.6,.12,'sawtooth');piep(58,1.6,.12,'sawtooth')};
 
 // Wie schräg die Musik klingt. Grund = dauerhaft in dieser Nacht, Kipp = bei einem unheimlichen Moment.
-const musikGrund=()=>([0,0,0,0,0,.25,.1,.2,.25,.35,.45,.12,.18,.25,.3,.35,.4,.45,.5,.55,.6][S.n]||0)+(S.lampe?0:.2),kipp=()=>[0,.35,.5,.65,.85,1][S.n]||1;
+const musikGrund=()=>Math.min(1,([0,0,0,.18,.34,.55,.5,.6,.68,.76,.86,.6,.66,.74,.8,.84,.88,.9,.94,.96,1][S.n]??1)+(S.lampe?0:.12)),laut_=()=>.3-.17*DUSTER(S.n),kipp=()=>[0,.35,.5,.65,.85,1][S.n]||1;
 const wo=t=>$('#wo').textContent=t;
 // Es wird von Nacht zu Nacht etwas kühler und dunkler.
-const tint=()=>['','transparent','transparent','transparent','rgba(232,228,250,.7)','rgba(218,212,244,.8)','rgba(226,224,244,.8)','rgba(214,208,240,.85)','rgba(206,202,236,.85)','rgba(178,164,206,.9)','rgba(162,138,170,.93)','rgba(214,208,240,.85)','rgba(206,202,236,.85)','rgba(196,190,228,.87)','rgba(188,180,220,.88)','rgba(180,170,212,.89)','rgba(200,176,170,.9)','rgba(168,154,198,.91)','rgba(160,142,184,.92)','rgba(152,132,170,.93)','rgba(146,124,156,.94)'][S.n]||'transparent';
-const aussen=()=>document.body.style.setProperty('--wand',['','#3b6b55','#3b6b55','#376350','#335b4c','#2f5248','#2f4f49','#2a4643','#263e3e','#223538','#1f2c33','#2a4643','#263e3e','#253a3c','#223538','#213237','#332c2e','#1f2c33','#1c272e','#1a2229','#171d24'][S.n]||'#3b6b55');
+const tint=()=>['','transparent','transparent','transparent','rgba(232,228,250,.7)','rgba(218,212,244,.8)','rgba(226,224,244,.8)','rgba(214,208,240,.85)','rgba(206,202,236,.85)','rgba(178,164,206,.9)','rgba(162,138,170,.93)','rgba(214,208,240,.85)','rgba(206,202,236,.85)','rgba(196,190,228,.87)','rgba(188,180,220,.88)','rgba(180,170,212,.89)','rgba(200,176,170,.9)','rgba(168,154,198,.91)','rgba(160,142,184,.92)','rgba(152,132,170,.93)','rgba(146,124,156,.94)'][S.n]||(S.n>20?'rgba(150,132,166,.94)':'transparent');
+const aussen=()=>document.body.style.setProperty('--wand',['','#3b6b55','#3b6b55','#376350','#335b4c','#2f5248','#2f4f49','#2a4643','#263e3e','#223538','#1f2c33','#2a4643','#263e3e','#253a3c','#223538','#213237','#332c2e','#1f2c33','#1c272e','#1a2229','#171d24'][S.n]||(S.n>20?'#151a22':'#3b6b55'));
 
 /* ---------- Kleine Helfer rund um die Leute ---------- */
 // Die Stammkunden. Der Metzger kommt nur wegen seiner Säge.
 // Gäste nach echten Leuten kommen erst, wenn ihre Bilder da sind.
-const STAMM=Object.keys(PERSONEN).filter(w=>w!='metzger'&&(!PERSONEN[w].gast||FERTIG.has(w+'_steht'))),duzt=w=>w=='nico'||!!PERSONEN[w].du,lebt=w=>w=='metzger'?!S.metzgertot:!S.tote.includes(w);
+const STAMM=Object.keys(PERSONEN).filter(w=>w!='metzger'&&(!PERSONEN[w].gast||FERTIG.has(w+'_steht'))),duzt=w=>w=='nico'||!!PERSONEN[w].du,lebt=w=>w=='metzger'?!S.metzgertot:!S.tote.includes(w)&&!S.verreist.includes(w),
+// Diese Gesichter kann er tragen: die der Toten und die der Verreisten. An deren Tür war er schon.
+ gesichter=()=>[...S.tote,...S.verreist];
 const gefunden=w=>S.geklaert[w]!=null&&S.n>S.geklaert[w];
 const spur=(id,text)=>{if(text&&!S.spuren.some(x=>x.id==id))S.spuren.push({id,t:text,n:S.n})};
 // Wer stirbt, kommt nie wieder selbst. Ab da können Gestaltwandler sein Gesicht tragen. Ein paar Leute bleiben immer übrig.
@@ -48,7 +50,7 @@ const kopfbild=w=>`<span class="kopfbild" style="--h:${(HALS[w]||.25)*100}%">${b
 const hell_=()=>S.lampe&&!N?.dunkel;
 
 /* ---------- Himmel vor dem Fenster ---------- */
-function himmel(n){const w=WETTER[n]||'klar',L=(n>10?20-n:n)/10,z=k=>{const x=Math.sin(k*127.1+n*31.7)*43758.5;return x-Math.floor(x)};
+function himmel(n){const w=WETTER[n]||'klar',L=(n>20?n-15:n>10?20-n:n)/10,z=k=>{const x=Math.sin(k*127.1+n*31.7)*43758.5;return x-Math.floor(x)};
  const grad={klar:['#0f1840','#2a3f7d'],regen:['#141a30','#33405e'],schnee:['#1c2550','#46598f'],nebel:['#1d2438','#5b6680'],gewitter:['#0c0e1e','#2b2c4c']}[w];
  let s=`<defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${grad[0]}"/><stop offset="1" stop-color="${grad[1]}"/></linearGradient></defs><rect width="400" height="430" fill="url(#hg)"/>`;
  if(w=='klar'||w=='schnee')for(let k=0;k<26;k++)s+=c(z(k)*400,z(k+50)*230,z(k+9)*1.6+.8,'#fff6d8','stroke="none" opacity="'+(.45+z(k+3)*.55).toFixed(2)+'"');
@@ -87,7 +89,7 @@ const fragt=(w,t,opts,h)=>{const x=wahl(opts);sprich(wer_(w).name,t,wer_(w).stim
 const naechste=()=>N.cases.slice(N.i).filter(f=>!f.klein);
 // Zählt alles, was heute noch kommt und nicht lebt: g = harmlos, m = nicht. Auch die festen Auftritte (falsche Heidi, der Unsichtbare, zwei Gleiche, Finale, Vogt) und Ereignisse, sonst lügen Rosalba und Vogt.
 function nichtLebende(){const l=naechste(),z={g:l.filter(f=>f.geist).length,m:l.filter(f=>!f.geist&&(f.monster||f.echo)).length};
- if(N.i<=2&&N.cases.length>2){if(S.n==7||S.n==17)z.m++;if(S.n==9)z[N.unsichtbar]++}if(S.n==10)z.m++;if(S.n==NAECHTE)z[N.vogtfalsch?'m':'g']++;
+ if(N.i<=2&&N.cases.length>2){if(S.n==7||S.n==17)z.m++;if(S.n==9)z[N.unsichtbar]++}if(S.n==10)z.m++;if(S.n==20&&R.vogtErsetzt())z.m++;
  for(const[j,k]of Object.entries(N.ereignis))if(+j>N.i&&(!EREIGNIS[k].geht||EREIGNIS[k].geht())){if(k=='stueckwerk'||k=='vorgelesen')z.m++;if(k=='niemand')z.g++}
  return z}
 const EREIGNIS={
@@ -152,7 +154,7 @@ function katzeKlick(){MUSIK.schnurren();const k=$('#katze');k.classList.add('ges
 // Sucht für diese Nacht passende Ereignisse aus und merkt sich, wo sie hinkommen.
 function ereignissePlanen(){N.ereignis={};if(S.n<3)return;const da=new Set(N.cases.map(f=>f.wer));if(S.aerger[0])da.add(S.aerger[0].wer);
  const frei=Object.entries(EREIGNIS).filter(([k,e])=>S.n>=e.ab&&e.nicht!=S.n&&(S.ereignisse[k]||0)<(e.oft||1)&&(!e.wer||!da.has(e.wer)&&lebt(e.wer))),z=mische(frei);
- const wichtig=z.filter(([k])=>k=='katze'&&S.n>=4||k=='pfeife'||k=='kreuz'||k=='keller'&&!S.ereignisse.keller||k=='vorgelesen'&&!S.ereignisse.vorgelesen||k=='zettel'&&S.n>=4||k=='stueckwerk'||/^geruecht/.test(k)&&S.n==6),l=[...new Set([...wichtig,...z])].slice(0,S.n==3?1:S.n>=6?2:chance(.6)?2:1),pl=mische(N.cases.map((_,i)=>i).filter(i=>i>0||N.cases.length<3));
+ const wichtig=z.filter(([k])=>k=='katze'&&S.n>=4||k=='pfeife'||k=='kreuz'||k=='keller'&&!S.ereignisse.keller||k=='vorgelesen'&&!S.ereignisse.vorgelesen||k=='zettel'&&S.n>=4||k=='stueckwerk'||/^geruecht/.test(k)&&S.n==6),l=[...new Set([...wichtig,...z])].slice(0,S.n==3?1:S.n>=11?3:S.n>=6?2+chance(.35):chance(.6)?2:1),pl=mische(N.cases.map((_,i)=>i).filter(i=>i>0||N.cases.length<3));
  l.forEach(([k],j)=>{if(pl[j]!=null)N.ereignis[pl[j]]=k})}
 async function ereignis(k){const e=EREIGNIS[k];if(e.geht&&!e.geht())return;S.ereignisse[k]=(S.ereignisse[k]||0)+1;N.miene='';if(await e.f()===true)return true;if(e.wer)await raus();N.miene='';$('#blase').hidden=true}
 
@@ -190,7 +192,7 @@ async function finale(){N.laden=true;fensterZeigen();MUSIK.grusel(1,6);await fla
 
 /* ---------- Der Keller ---------- */
 async function keller(){const L=lauf;await flackern();N.dunkel=true;lampeZeigen();if(await wahl(KELLER.opt,KELLER.an)){await sag('Sie',KELLER.bleibt,170);return}if(L!=lauf)return;
- MUSIK.pegel(.06);$('#blase').hidden=true;let fehler=0;const e=document.createElement('div');e.id='keller';haupt.append(e);const zu=()=>{e.remove();MUSIK.pegel(.3)};
+ MUSIK.pegel(.06);$('#blase').hidden=true;let fehler=0;const e=document.createElement('div');e.id='keller';haupt.append(e);const zu=()=>{e.remove();MUSIK.pegel(laut_())};
  for(let i=0;i<3;i++){const seite=chance(.5)?-1:1;let gehoert=0;
   e.innerHTML=`<div class="gang g${i}"><i class="tuer l"></i><i class="tuer r"></i><b class="atem ${seite<0?'l':'r'}"></b></div><p>${KELLER.gang[i]}</p><div class="kwahl"><button data-g="-1">Links</button><button data-h>Hinhören</button><button data-g="1">Rechts</button></div>`;
   const atem=()=>{MUSIK.atem(seite*.95,.1+.05*i);const a=e.querySelector('.atem');a.classList.remove('an');void a.offsetWidth;a.classList.add('an')},takt=setTimeout(atem,900);
@@ -240,24 +242,11 @@ async function protokoll(){const L=lauf,P=PROTOKOLL,war=[...new Set((N.anom||[])
  const O=mische([...mische(Object.keys(P.was).filter(k=>!war.includes(k)&&S.n>=(ANOMALIE[k]?.ab||0)-1)).slice(0,r?2:3),...(r?[r]:[])]),i=await wahl([...O.map(k=>P.was[k]),P.nichts],P.frage);if(L!=lauf)return;const gut=(O[i]||null)==r;
  if(gut){S.wach=1;S.geld+=8;stand();piep(1046,.25)}else S.post.push({n:S.n+1,...P.mail(r?P.was[r]:P.nichts.replace(/\.$/,''))});await sag('Sie',zieh(gut?P.gut:P.schlecht),170);$('#blase').hidden=true}
 
-/* ---------- Nacht 20: Vogt ---------- */
-// Der echte Vogt ist gestorben und weiß nur noch die Uhrzeit. Der falsche trägt die Uhr, die er angeblich verloren hat.
-async function vogtKommt(){const L=lauf,falsch=N.vogtfalsch??=chance(.5),V=VOGT,k=falsch?'m':'g';N.laden=true;fensterZeigen();MUSIK.grusel(.6,6);await flackern();if(L!=lauf)return;$('#panel').innerHTML='<p>Jemand kommt. Die Glocke klingelt nicht.</p>';N.stumm=true;N.geistda=!falsch;await rein(falsch?'vogtuhr':'vogt');N.stumm=false;
- for(const x of V.auftritt){await redet('vogt',x,'…');if(L!=lauf)return}
- const offen=Object.values(V.fragen);let n=3;
- for(;;){const O=[...(n?offen.map(f=>f[0]):[]),'Die Taschenuhr geben','Die bekommen Sie nicht'],p=wahl(O,n?`Noch ${n} ${n==1?'Frage':'Fragen'}. In der Truhe liegt eine goldene Taschenuhr.`:'Keine Fragen mehr. Die Taschenuhr liegt in Ihrer Hand.'),kn=[...document.querySelectorAll('#panel [data-i]')];kn.at(-2).className='geben';kn.at(-1).className='behalten';const i=await p;if(L!=lauf)return;
-  if(i<O.length-2){const[f]=offen.splice(i,1);n--;await redet('vogt',f[1][k],'…',falsch?'':'denkt');if(L!=lauf)return;continue}
-  const gab=i==O.length-2;
-  if(falsch){if(gab){N.seltsam=true;ruhe();await redet('vogt',V.gutM[1],'…');if(L!=lauf)return;if(await gefahr('vogt'))return;N.seltsam=false;await raus();return'gut'}
-   for(const x of V.gutM){await redet('vogt',x,'…');if(L!=lauf)return}await raus();return'gut'}
-  if(gab){N.miene='froh';for(const x of V.gutG){await redet('vogt',x,'…');if(L!=lauf)return}await aufloesen();if(L!=lauf)return;await sag('Sie',V.fertig,170);return'gut'}
-  N.miene='ertappt';sprich('Vogt',V.brand[0],118);await brennen();if(L!=lauf)return;await sag('Sie',V.brand[1],170);return'gut'}}
-
 /* ---------- Enden ---------- */
 const ENDKEY='fundbuero-enden',enden=()=>{try{return JSON.parse(localStorage.getItem(ENDKEY))||[]}catch{return[]}};
-function ende(id){lauf++;abbruch++;MUSIK.ruhe(ENDEN[id].gut?0:.8,4);const E=ENDEN[id],n=S.n,alle=enden(),neu=!alle.includes(id);if(neu)alle.push(id);try{localStorage.setItem(ENDKEY,JSON.stringify(alle))}catch{}
+function ende(id){lauf++;abbruch++;MUSIK.ruhe(ENDEN[id].gut?0:.9,4);DUNKELTON.stufe(ENDEN[id].gut?0:.9,3);const E=ENDEN[id],n=S.n,alle=enden(),neu=!alle.includes(id);if(neu)alle.push(id);try{localStorage.setItem(ENDKEY,JSON.stringify(alle))}catch{}
  const nochmal=!E.gut&&laden(),f=S.fehler,d=S.durch;K=N=null;$('#buch')?.remove();document.body.classList.toggle('tot',!E.gut);haupt.className='';wo('Nacht '+n);stand();
- haupt.innerHTML=`<div id="panel" class="endkarte ${E.gut?'gut':'tod'}"><h2>${E.t}</h2>${[...E.x,...(id=='zwanzig'&&S.taeter?[BRANDTENDE]:[])].map(x=>`<p>${x}</p>`).join('')}<p class="lehre">${E.k}</p><div class="zahlen"><span><b>${n}</b>Nächte</span><span><b>${f}</b>falsche Entscheidungen</span><span><b>${d}</b>Gestaltwandler durchgelassen</span></div><p class="klein">${neu?'Neues Ende entdeckt. ':''}${alle.length} von ${Object.keys(ENDEN).length} Enden gefunden.</p><div class="liste">${nochmal?`<button id="b-nochmal">Nacht ${n} noch einmal versuchen</button>`:''}<button id="b-ende">Zum Titel</button></div></div>`;
+ haupt.innerHTML=`<div id="panel" class="endkarte ${E.gut?'gut':'tod'}"><h2>${E.t}</h2>${[...E.x,...(E.fin?R.abspann():[])].map(x=>`<p>${x}</p>`).join('')}<p class="lehre">${E.k}</p><div class="zahlen"><span><b>${n}</b>Nächte</span><span><b>${f}</b>falsche Entscheidungen</span><span><b>${d}</b>Gestaltwandler durchgelassen</span></div><p class="klein">${neu?'Neues Ende entdeckt. ':''}${alle.length} von ${Object.keys(ENDEN).length} Enden gefunden.</p><div class="liste">${nochmal?`<button id="b-nochmal">Nacht ${n} noch einmal versuchen</button>`:''}<button id="b-ende">Zum Titel</button></div></div>`;
  if(!nochmal)try{localStorage.removeItem(KEY)}catch{}
  const weg=()=>document.body.classList.remove('tot');if(nochmal)$('#b-nochmal').onclick=()=>{const L=lauf;wechsel('iris',()=>{if(L!=lauf)return;weg();S=weiterspielen(laden());zimmer()})};$('#b-ende').onclick=()=>{weg();titel()}}
 async function gefahr(id){const k=S.kreuz;if(!(k?.an&&k.n>0)){await sterben(id);return true}
@@ -279,16 +268,17 @@ addEventListener('keydown',e=>{if(e.key=='Escape'){e.preventDefault();return men
  if(/^[1-9]$/.test(e.key)){const b=[...document.querySelectorAll('#panel .liste button:not(:disabled),#panel .ende button:not(:disabled)')][e.key-1];if(b){b.click()}}});
 
 /* ---------- Titel & Zimmer ---------- */
-function titel(){lauf++;abbruch++;MUSIK.ruhe(0,3);MUSIK.pegel(.3);MUSIK.regen(0);K=N=null;document.body.classList.remove('tot');document.body.style.removeProperty('--wand');wo('Fundbüro');haupt.className='';const alt=laden(),da=enden(),weiter=alt&&(alt.n>1||alt.phase=='tag')&&alt.n<=NAECHTE;
+function titel(){lauf++;abbruch++;DUNKELTON.stufe(0,2);MUSIK.ruhe(0,3);MUSIK.pegel(.3);MUSIK.regen(0);K=N=null;document.body.classList.remove('tot');document.body.style.removeProperty('--wand');wo('Fundbüro');haupt.className='';const alt=laden(),da=enden(),weiter=alt&&(alt.n>1||alt.phase=='tag')&&alt.n<=NAECHTE;
  haupt.innerHTML=`<div id="buehne" class="titelbild"><div id="welt"><div class="bg">${bild('buero')}</div><div class="teil" id="fenster">${himmel(1)}</div><div class="teil echt" id="kunde" style="transform:none"><i>${bild('kern_redet')}</i></div><div class="teil" id="tresen">${bild('tresen')}</div><div class="teil" id="truhe">${bild('truhe_offen')}</div><div class="teil ruhig" id="katze">${bild('katze_schlaeft')}</div><div class="teil" id="lampe">${bild('lampe')}</div><div class="schein"></div></div>
  <div id="titel"><h1>Fundbüro<br>Sonnenschein</h1><div>${weiter?`<button id="b-weiter">Weiter: ${alt.phase=='tag'?'Morgen':'Nacht'} ${alt.n}</button>`:''}<button id="b-neu">Neues Spiel</button></div></div></div><div id="extras">
  ${da.length?`<details class="sammlung"><summary>Enden: ${da.length} von ${Object.keys(ENDEN).length}</summary><div>${Object.entries(ENDEN).map(([k,E])=>`<span class="${da.includes(k)?E.gut?'gut':'tod':''}">${da.includes(k)?E.t:'???'}</span>`).join('')}</div></details>`:''}
- <details class="test"><summary>Testmodus</summary><b>Nacht wählen</b><div class="icons">${Array.from({length:NAECHTE},(_,i)=>`<button data-n="${i+1}">Nacht ${i+1}</button>`).join('')}</div><p class="klein">Ab Nacht 3 startet der Test mit ein paar Fehlern, damit man die Folgen sieht.</p><b>Musik ausprobieren</b><div class="icons"><button data-mu="1">Gruselig werden</button><button data-mu="2">Weich zurück</button><button data-mu="3">Sofort zurück</button></div></details></div>`;stand();
+ <details class="test"><summary>Testmodus</summary><b>Nacht wählen</b><div class="icons">${Array.from({length:NAECHTE},(_,i)=>`<button data-n="${i+1}">Nacht ${i+1}</button>`).join('')}</div><button id="b-weg" class="klein_">Ab Nacht 20: mit Vogt</button><p class="klein">Ab Nacht 3 startet der Test mit ein paar Fehlern, damit man die Folgen sieht. Mit dem Knopf wechseln Sie zwischen „mit Vogt“ und „allein“.</p><b>Musik ausprobieren</b><div class="icons"><button data-mu="1">Gruselig werden</button><button data-mu="2">Weich zurück</button><button data-mu="3">Sofort zurück</button></div></details></div>`;stand();
  haupt.querySelectorAll('[data-mu]').forEach(b=>b.onclick=()=>[0,()=>MUSIK.grusel(1,5),()=>MUSIK.normal(5),()=>MUSIK.normal(0)][b.dataset.mu]());
  if($('#b-weiter'))$('#b-weiter').onclick=()=>{const L=lauf;wechsel('iris',()=>{if(L!=lauf)return;S=weiterspielen(alt);zimmer()},{y:60})};
  let sicher=!weiter;$('#b-neu').onclick=e=>{if(!sicher){sicher=true;e.target.textContent='Wirklich neu anfangen?';return}const L=lauf;wechsel('iris',()=>{if(L!=lauf)return;S=NEU();sichern();zimmer()},{y:60})};
- haupt.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{S=NEU();S.n=+b.dataset.n;S.geld=(S.n-1)*32;for(let i=1;i<S.n;i++)S.alt.push(...S.stapel.splice(0,3));if(S.n>2){S.offen=[{ding:S.alt[1]}];S.fehler=1;S.durch=S.n>3?2:1;S.wissen=true;S.kartei={blum:{besuche:2,doppel:1,zuletzt:1},kern:{besuche:2,doppel:0,zuletzt:2,froh:1},nico:{besuche:1,doppel:0,zuletzt:1}};if(S.n>4){for(const w of['yildiz','albrecht','pfeiffer','ida'])S.kartei[w]={besuche:1,doppel:0,zuletzt:3};S.zettel=S.n>5}const w0=wuerfel(['blum','kern','nico']),f=fall(w0,S.alt.find(k=>darf(w0,k))||'schirm',false,1);S.z={...f,belauscht:true,gehoert:{look:f.A.look,zeit:f.A.zeit}}}// Späte Nächte: Da fehlen schon einige, und man hat das eine oder andere erlebt.
-  if(S.n>7){for(const w of STAMM)S.kartei[w]??={besuche:1,doppel:0,zuletzt:Math.max(1,S.n-2-Math.floor(Math.random()*4))};const z=S.z;S.z=null;const n=Math.min(9,Math.round((S.n-5)*.7)+1);for(let i=0;i<n;i++)verschwinden();S.tote.forEach((w,i)=>{S.totseit[w]=Math.max(5,S.n-n+i);if(i<n-1)S.geklaert[w]=S.totseit[w]});S.z=z&&S.tote.includes(z.wer)?null:z;S.taeter=8;S.katze=true;S.pfeife=true;S.zettel=true;S.metzgertot=true;S.ziel=S.n>11?1:0;if(S.n>11)S.kreuz={n:3,an:false};if(S.n>12)S.erloest=S.tote.slice(0,1);S.durch=1}
+ let ohneVogt=false;$('#b-weg').onclick=e=>{ohneVogt=!ohneVogt;e.target.textContent='Ab Nacht 20: '+(ohneVogt?'allein':'mit Vogt')};
+ haupt.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{S=NEU();S.n=+b.dataset.n;if(S.n>20)S.weg=ohneVogt?'b':'a';if(S.n>21&&ohneVogt)S.seiten=[0,1];if(S.n>22)S.seiten=[0,1,2,3,4];S.geld=(S.n-1)*32;for(let i=1;i<S.n;i++)S.alt.push(...S.stapel.splice(0,3));if(S.n>2){S.offen=[{ding:S.alt[1]}];S.fehler=1;S.durch=S.n>3?2:1;S.wissen=true;S.kartei={blum:{besuche:2,doppel:1,zuletzt:1},kern:{besuche:2,doppel:0,zuletzt:2,froh:1},nico:{besuche:1,doppel:0,zuletzt:1}};if(S.n>4){for(const w of['yildiz','albrecht','pfeiffer','ida'])S.kartei[w]={besuche:1,doppel:0,zuletzt:3};S.zettel=S.n>5}const w0=wuerfel(['blum','kern','nico']),f=fall(w0,S.alt.find(k=>darf(w0,k))||'schirm',false,1);S.z={...f,belauscht:true,gehoert:{look:f.A.look,zeit:f.A.zeit}}}// Späte Nächte: Da fehlen schon einige, und man hat das eine oder andere erlebt.
+  if(S.n>7){for(const w of STAMM)S.kartei[w]??={besuche:1,doppel:0,zuletzt:Math.max(1,S.n-2-Math.floor(Math.random()*4))};const z=S.z;S.z=null;const n=S.n>19?ohneVogt?9:5:Math.min(8,Math.round((S.n-5)*.6)+1);for(let i=0;i<n;i++)verschwinden();S.tote.forEach((w,i)=>{S.totseit[w]=Math.max(5,S.n-n+i);if(i<n-1)S.geklaert[w]=S.totseit[w]});S.z=z&&S.tote.includes(z.wer)?null:z;S.taeter=8;S.katze=true;S.pfeife=true;S.zettel=true;S.metzgertot=true;S.ziel=S.n>11?1:0;if(S.n>11)S.kreuz={n:3,an:false};if(S.n>12)S.erloest=S.tote.slice(0,S.n>19?3:1);S.durch=1}
   S.phase=S.n>1?'tag':'abend';zimmer()});
 }
 // Texte beim Antippen. s = nur wenn schon ein Monster durchgekommen ist.
@@ -299,7 +289,7 @@ const UMSEHEN={
  pc:{tag:['Der PC ist aus. Erst mal schlafen.','Nein. Bett. Jetzt.','Die Mails laufen nicht weg.'],s:['Der PC ist aus. Der Stuhl davor dreht sich noch ein bisschen.']}};
 const TRAEUME=['Sie träumen von Regenschirmen. Hunderten.','Traumlos geschlafen. Herrlich.','Sie träumen, dass Heidi Ihnen eine Sonnenblume überreicht.','Im Traum suchen Sie etwas und wissen nicht, was.','Sie träumen vom Meer. Und von einem Koffer voller Socken.'],
  TRAEUME_S=['Sie träumen, dass jemand neben dem Bett steht und Ihren Atem mitzählt.','Im Traum klopft es. Sie wachen auf. Es klopft nicht mehr.','Sie träumen von Herrn Blum. Er blinzelt nicht.'];
-function zimmer(satz1){lauf++;abbruch++;MUSIK.pegel(.2);MUSIK.ruhe(0,4);aussen();MUSIK.regen(0);N=null;const tag=S.phase=='tag',zieht=tag&&S.fensterauf,spuk=S.wissen&&S.n>=3;wo(`${tag?'Zuhause, Morgen':'Zuhause, Abend'} ${S.n}`);haupt.className='';
+function zimmer(satz1){lauf++;abbruch++;MUSIK.pegel(.2-.08*DUSTER(S.n));MUSIK.ruhe(S.n<4?0:Math.max(0,musikGrund()-(S.phase=='tag'?.3:.12)),4);DUNKELTON.stufe(S.n<4?0:DUSTER(S.n)*(S.phase=='tag'?.45:.75));aussen();MUSIK.regen(0);N=null;const tag=S.phase=='tag',zieht=tag&&S.fensterauf,spuk=S.wissen&&S.n>=3;wo(`${tag?'Zuhause, Morgen':'Zuhause, Abend'} ${S.n}`);haupt.className='';
  const durst=S.n-(S.wasser||1)>=3,hot=(id,x,y,w,h,t='')=>`<button class="hot" id="h-${id}" aria-label="${{pc:'PC',bett:'Bett',fenster:'Fenster'}[id]}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%">${t?`<span>${t}</span>`:''}</button>`;
  haupt.innerHTML=`<div id="buehne" class="zuhause ${tag?'tag':''}"><div id="welt"><div class="bg">${bild(tag?'zimmer_tag':'zimmer')}</div>
  ${hot('fenster',37,16,25,39)}${zieht?'<div id="offenfenster"><i></i><i></i></div>':''}<div class="licht ${tag?'tag':'abend'}"></div>${hot('bett',1,50,46,35,tag?'Schlafen gehen':'')}${hot('pc',73,37,15.5,23,tag?'':S.n==1?'PC einschalten':'An den PC')}
@@ -308,20 +298,21 @@ function zimmer(satz1){lauf++;abbruch++;MUSIK.pegel(.2);MUSIK.ruhe(0,4);aussen()
  ${S.dose.length?`<button class="hot ding" id="h-dose" aria-label="Blechdose" style="left:62.5%;top:76%;width:9.5%;aspect-ratio:1">${bild('dose')}</button>`:''}
  ${S.perks.includes('heinz')?`<button class="hot ding" id="h-heinz" aria-label="Heinz, der Goldfisch" style="left:44.6%;top:41.5%;width:8.6%;aspect-ratio:1">${HEINZGLAS}</button>`:''}${S.karte?`<button class="hot ding" id="h-karte" aria-label="Zwei Fahrkarten ans Meer" style="left:24.2%;top:25%;width:8.4%;aspect-ratio:1;rotate:-5deg">${svg(100,100,WARENBILD.karte)}</button>`:''}
  ${S.erloest?.length?`<button class="hot" id="h-licht" aria-label="Kleine Lichter am Fenster">${S.erloest.slice(0,9).map((_,i)=>`<i style="--i:${i}"></i>`).join('')}</button>`:''}
- </div><div id="dunkel"></div></div><div id="panel" class="denkt"><p id="gedanke"></p></div>`;
+ ${dusterEbene(S.n,tag?'tag':'heim')}</div><div id="dunkel"></div></div><div id="panel" class="denkt"><p id="gedanke"></p></div>`;
  const sagt=t=>{$('#gedanke').textContent=t;piep(520,.06)},um=k=>{const U=UMSEHEN[k],a=S.gesagt??={};if(spuk&&U.s&&!a[k+S.n]){a[k+S.n]=1;return U.s[(S.n+k.length)%U.s.length]}return zieh(U[tag?'tag':'abend']||U.abend||U.tag)};
  const G_=GEDANKEN[tag?'morgen':'abend'][S.n];$('#gedanke').textContent=satz1||(zieht?'Es zieht. Irgendwo ist etwas offen.':!tag&&spuk&&S.n==4?'Stand die Pflanze gestern nicht woanders?':!tag&&spuk&&S.n==5?'Der PC ist schon an.':G_);stand();
  $('#h-fenster').onclick=()=>{if(S.fensterauf&&tag){S.fensterauf=0;$('#offenfenster')?.remove();MUSIK.klopf(.2);sichern();return sagt('Sie schließen das Fenster. Sie waren sich sicher, dass es zu war.')}sagt(um('fenster'))};
- if($('#h-foto'))$('#h-foto').onclick=()=>{sagt(um('foto'));if(spuk){S.gerade=1;$('#h-foto').style.rotate='0deg'}};
- if($('#h-pflanze'))$('#h-pflanze').onclick=()=>{if(S.wasser===S.n)return sagt('Die hat heute schon genug.');S.wasser=S.n;$('#h-pflanze').style.filter='';sagt(durst?'Oh je, ganz trocken. Sie gießen sie. Das wird wieder.':'Sie gießen die Pflanze. Sie freut sich. Vermutlich.');sichern()};
+ if($('#h-foto'))$('#h-foto').onclick=()=>{sagt(R.heimsatz('foto')||um('foto'));if(spuk){S.gerade=1;$('#h-foto').style.rotate='0deg'}};
+ if($('#h-pflanze'))$('#h-pflanze').onclick=()=>{const hs=R.heimsatz('pflanze');if(hs)return sagt(hs);if(S.wasser===S.n)return sagt('Die hat heute schon genug.');S.wasser=S.n;$('#h-pflanze').style.filter='';sagt(durst?'Oh je, ganz trocken. Sie gießen sie. Das wird wieder.':'Sie gießen die Pflanze. Sie freut sich. Vermutlich.');sichern()};
  if($('#h-dose'))$('#h-dose').onclick=()=>sagt(`In der Blechdose: ${reihe(S.dose)}. ${tag?'Darum kümmern Sie sich nach dem Schlafen.':'Die kommt heute Nacht wieder mit.'}`);
  if($('#h-licht'))$('#h-licht').onclick=()=>sagt(LICHTTEXT(S.erloest.length));
- if($('#h-heinz'))$('#h-heinz').onclick=()=>{if(tag)return sagt(zieh(HEINZ.tag));const p=GASTPLAN[S.n]||{},z=!S.tote.length?0:(p.m??(S.n<6?0:1))+(p.g||0)+(p.e||0);sagt(HEINZ.abend[z<.5?0:z<1.6?1:2][S.n%2])};
+ if($('#h-heinz'))$('#h-heinz').onclick=()=>{if(tag)return sagt(zieh(HEINZ.tag));const p=GASTPLAN[S.n]||{},z=!gesichter().length?0:(p.m??(S.n<6?0:1))+(p.g||0)+(p.e||0);sagt(HEINZ.abend[z<.5?0:z<1.6?1:2][S.n%2])};
  if($('#h-karte'))$('#h-karte').onclick=()=>{if(tag)return sagt('Der Zug fährt nur abends. Um 21:40 Uhr.');const P=$('#panel'),L=lauf;piep(520,.06);P.className='denkt frage';P.innerHTML='<p id="gedanke">Der Zug fährt um 21:40 Uhr. Wenn Sie heute einsteigen, kommen Sie nicht zurück.</p><div class="liste"><button id="k-los">Heute fahren</button><button id="k-nein">Noch eine Nacht</button></div>';
   $('#k-nein').onclick=()=>{P.className='denkt';P.innerHTML='<p id="gedanke"></p>';sagt('Noch eine Nacht. Die Fahrkarten laufen nicht ab. Das steht extra drauf.')};$('#k-los').onclick=()=>{MUSIK.tuer();wechsel('iris',()=>{if(L==lauf)ende('meer')},{x:28,y:38})}};
  $('#h-pc').onclick=()=>{if(tag)return sagt(um('pc'));piep(880);const L=lauf;inDenSchirm(()=>{if(L==lauf)pc(true)},{erst:S.gebootet!=S.n,text:STARTTEXT[S.n],tapete:()=>TAPETE(S.n,spuk),ton:MUSIK})};
  $('#h-bett').onclick=async()=>{if(!tag)return sagt(um('bett'));const L=lauf,offen=S.fensterauf,schlecht=!offen&&spuk&&chance(.6);if($('#h-bett').disabled)return;$('#h-bett').disabled=true;piep(330,.5,.04,'sine');await wechsel('lider',()=>{const d=$('#dunkel');if(d&&L==lauf){d.style.transition='none';d.classList.add('an');setTimeout(()=>d.style.transition='',60)}});if(L!=lauf)return;const aufwachen=f=>{f();if(!ruhig){const v=document.createElement('div');v.className='vorhang lider auf';v.innerHTML='<i></i><i></i>';document.body.append(v);setTimeout(()=>v.remove(),900)}};
   if(offen){S.fensterauf=0;S.offeneNaechte++;MUSIK.grusel(1,2);await schwarz('Es ist kalt. Etwas setzt sich ans Fußende. Es wiegt fast nichts.',4200);if(L!=lauf)return;if(S.offeneNaechte>1){MUSIK.klopf(.4);return ende('zuhause')}const x=S.privat.pop();S.phase='abend';sichern();return aufwachen(()=>zimmer(x?`Das Fenster ist wieder zu. Sie waren das nicht. ${x=='foto'?'Das Foto':'Die Pflanze'} ist weg.`:'Das Fenster ist wieder zu. Sie waren das nicht. Auf dem Boden sind nasse Fußspuren. Sie führen nur hinein.'))}if(schlecht)MUSIK.grusel(1,2.6);await schwarz(schlecht?zieh(TRAEUME_S):zieh(TRAEUME),schlecht?3600:2600);if(L!=lauf)return;S.phase='abend';S.gerade=0;sichern();aufwachen(zimmer)};
+ R.jagdPlanen();R.heimspuk();
 }
 
 /* ---------- PC: Closed Dows ---------- */
@@ -353,8 +344,8 @@ function geistBericht(b){const kl=S.n>12,W=seins(b.p);
  return(kl?`<p>Das war wirklich <b>${b.wer}</b>. ${W.er=='sie'?'Sie':'Er'} wollte nur ${b.den} und ist verbrannt.</p>`:`<p>Auf dem Tresen ist ein Brandfleck, der nicht weggeht. Er hat fünf Finger. Hatten Sie heute Nacht Feuer?</p>`)+`<p class="klein">${b.grund}</p>`}
 function postfach(){
  const m=[...MAILS[S.n]];
- if(S.bericht.length)m.unshift({pflicht:true,v:'Fundbüro Sonnenschein',b:'Bericht zur letzten Nacht',t:S.bericht.map(b=>{const T=(b=>{if(b.geist||b.echo||b.geholt)return geistBericht(b);if(b.zurueck)return b.gut?`<p><b>${b.wer}</b> ist überglücklich: ${b.was} gefunden! Das haben Sie sich gemerkt, Respekt.</p>`:`<p><b>${b.wer}</b> hat vergeblich nachgefragt (${b.was}). ${b.dose?'Dabei liegt das Gesuchte in der Blechdose. Heute Nacht kommt noch ein letzter Versuch.':'Dabei war es da, in einem der anderen Fundstücke.'}</p>`;if(b.klein)return b.gut?`<p><b>${b.wer}</b> ist überglücklich: ${b.was} gefunden! Und das, obwohl es in einem fremden Fundstück steckte.</p>`:`<p><b>${b.wer}</b> hat vergeblich nachgefragt (${b.was}). ${b.dose?'Dabei liegt es in der Blechdose.':'Dabei steckte es in einem der anderen Fundstücke.'} Heute Nacht kommt noch ein Versuch.</p>`;if(b.fehlt)return b.gut?`<p><b>${b.wer}</b> hat das Gesuchte gar nicht bei uns verloren (${b.was}). Gut, dass Sie nichts Falsches mitgegeben haben.</p>`:`<p><b>${b.wer}</b> hat etwas Fremdes mitbekommen und zurückgebracht (${b.was}). Das Richtige war gar nicht in der Truhe.</p>`;if(!b.luegt&&!b.gut)return b.falsch?`<p><b>${b.wer}</b> hat das falsche Stück bekommen und es zurückgebracht (${b.was}). Es lagen zwei davon in der Truhe.</p>`:`<p>Heute hat jemand angerufen. Es ging um <b>${b.den}</b>. Es wurde wohl der Falsche weggeschickt. Der Besitzer versucht es heute Nacht noch mal.</p>`;if(b.monster){const e=weibl(b.p)?'sie':'er',Eb=b.gut?`Wer auch immer das war, hat ${b.den} nicht bekommen. ${b.groll?'Aber ohne guten Grund lässt sich so jemand nicht wegschicken. Fragen Sie vorher nach der <b>Uhrzeit</b>. Liegt er da um Stunden daneben, muss er gehen. An Regeln halten sie sich.':'Gut erkannt!'}`:`Wer auch immer das war, hat jetzt ${b.den}.${b.opfer?` Gehört hat das Stück aber <b>${namn(b.opfer)}</b>. Dort geht heute niemand ans Telefon.`:''}`;return`<p>Jemand, der aussah wie <b>${b.wer}</b>, wollte ${b.den}. ${b.tot?S.geklaert[b.p]!=null?`Aber ${b.wer} ist seit Tagen tot.`:`Wir wollten bei ${namn(b.p)} nachfragen. Dort geht seit Tagen niemand ans Telefon.`:`${b.wer} selbst sagt, ${e} sei gestern Nacht gar nicht hier gewesen.`} ${Eb}${b.zusatz||''}</p><p class="klein">${b.grund}</p>`}return`<p>${b.luegt?(b.gut?`<b>${b.wer}</b> hat gelogen (${b.was}). Gut erkannt!`:`<b>${b.wer}</b> hat gelogen (${b.was}). Der echte Besitzer war heute hier und hat nach Ihnen gefragt.`):`<b>${b.wer}</b> ist glücklich wieder vereint: ${b.was}.`}${b.zusatz||''}</p><p class="klein">${b.grund}</p>`})(b);return`<div class="zeile ${b.gut?'gut':'schlecht'}">${b.p?kopfbild(b.p):''}<div>${T}</div></div>`}).join('')+`<p>Ihr Lohn: ${S.lohn} Euro${S.abzug?` (${S.abzug} Euro Abzug wegen vertauschter Sachen)`:''}.</p>${S.rest?.length?`<p class="klein">In der Truhe geblieben: ${S.rest.join(', ')}. Das liegt heute Nacht noch da.${S.lager?' Den Rest hat Olga ins Lager gebracht.':''}</p>`:''}`});
- m.push(...geschichteMails(),...S.post.filter(x=>x.n==S.n));
+ if(S.bericht.length)m.unshift({pflicht:true,v:'Fundbüro Sonnenschein',b:'Bericht zur letzten Nacht',t:S.bericht.map(b=>{const T=(b=>{if(b.geist||b.echo||b.geholt)return geistBericht(b);if(b.zurueck)return b.gut?`<p><b>${b.wer}</b> ist überglücklich: ${b.was} gefunden! Das haben Sie sich gemerkt, Respekt.</p>`:`<p><b>${b.wer}</b> hat vergeblich nachgefragt (${b.was}). ${b.dose?'Dabei liegt das Gesuchte in der Blechdose. Heute Nacht kommt noch ein letzter Versuch.':'Dabei war es da, in einem der anderen Fundstücke.'}</p>`;if(b.klein)return b.gut?`<p><b>${b.wer}</b> ist überglücklich: ${b.was} gefunden! Und das, obwohl es in einem fremden Fundstück steckte.</p>`:`<p><b>${b.wer}</b> hat vergeblich nachgefragt (${b.was}). ${b.dose?'Dabei liegt es in der Blechdose.':'Dabei steckte es in einem der anderen Fundstücke.'} Heute Nacht kommt noch ein Versuch.</p>`;if(b.fehlt)return b.gut?`<p><b>${b.wer}</b> hat das Gesuchte gar nicht bei uns verloren (${b.was}). Gut, dass Sie nichts Falsches mitgegeben haben.</p>`:`<p><b>${b.wer}</b> hat etwas Fremdes mitbekommen und zurückgebracht (${b.was}). Das Richtige war gar nicht in der Truhe.</p>`;if(!b.luegt&&!b.gut)return b.falsch?`<p><b>${b.wer}</b> hat das falsche Stück bekommen und es zurückgebracht (${b.was}). Es lagen zwei davon in der Truhe.</p>`:`<p>Heute hat jemand angerufen. Es ging um <b>${b.den}</b>. Es wurde wohl der Falsche weggeschickt. Der Besitzer versucht es heute Nacht noch mal.</p>`;if(b.monster){const e=weibl(b.p)?'sie':'er',Eb=b.gut?`Wer auch immer das war, hat ${b.den} nicht bekommen. ${b.groll?'Aber ohne guten Grund lässt sich so jemand nicht wegschicken. Fragen Sie vorher nach der <b>Uhrzeit</b>. Liegt er da um Stunden daneben, muss er gehen. An Regeln halten sie sich.':'Gut erkannt!'}`:`Wer auch immer das war, hat jetzt ${b.den}.${b.opfer?` Gehört hat das Stück aber <b>${namn(b.opfer)}</b>. Dort geht heute niemand ans Telefon.`:''}`;return`<p>Jemand, der aussah wie <b>${b.wer}</b>, wollte ${b.den}. ${b.fort?`Aber ${b.wer} ist verreist. Das haben wir schriftlich.`:b.tot?S.geklaert[b.p]!=null?`Aber ${b.wer} ist seit Tagen tot.`:`Wir wollten bei ${namn(b.p)} nachfragen. Dort geht seit Tagen niemand ans Telefon.`:`${b.wer} selbst sagt, ${e} sei gestern Nacht gar nicht hier gewesen.`} ${Eb}${b.zusatz||''}</p><p class="klein">${b.grund}</p>`}return`<p>${b.luegt?(b.gut?`<b>${b.wer}</b> hat gelogen (${b.was}). Gut erkannt!`:`<b>${b.wer}</b> hat gelogen (${b.was}). Der echte Besitzer war heute hier und hat nach Ihnen gefragt.`):`<b>${b.wer}</b> ist glücklich wieder vereint: ${b.was}.`}${b.zusatz||''}</p><p class="klein">${b.grund}</p>`})(b);return`<div class="zeile ${b.gut?'gut':'schlecht'}">${b.p?kopfbild(b.p):''}<div>${T}</div></div>`}).join('')+`<p>Ihr Lohn: ${S.lohn} Euro${S.abzug?` (${S.abzug} Euro Abzug wegen vertauschter Sachen)`:''}.</p>${S.rest?.length?`<p class="klein">In der Truhe geblieben: ${S.rest.join(', ')}. Das liegt heute Nacht noch da.${S.lager?' Den Rest hat Olga ins Lager gebracht.':''}</p>`:''}`});
+ m.push(...geschichteMails(),...R.jagdMail(),...R.spaetPost(),...S.post.filter(x=>x.n==S.n));
  if(!m.some(x=>x.pflicht))m[0]={...m[0],pflicht:true};
  return m;
 }
@@ -376,7 +367,7 @@ function pc(gezoomt=false){wo('Zuhause, Abend '+S.n);haupt.className='';
  $('#b-start').onclick=e=>{e.stopPropagation();MUSIK.klick();start($('#startmenue').hidden)};
  schirm.addEventListener('pointerdown',e=>{if(!e.target.closest('#startmenue,#b-start'))start(false)});
  const ausmachen=()=>{if(schirm.classList.contains('ausgehend'))return;const L=lauf;start(false);schirm.classList.add('ausgehend');MUSIK.roehre(false);const hinten=spuk&&S.n>=6&&chance(.5);if(hinten&&!ruhig){schirm.insertAdjacentHTML('beforeend',`<div class="spiegelung">${bild('fenstergestalt')}</div>`);MUSIK.grusel(.6,1.2)}
-  setTimeout(()=>{if(L!=lauf)return;OS=null;if(hinten)MUSIK.normal(4);zimmer();ausDemSchirm()},ruhig?0:hinten?1900:620)};$('#b-aus').onclick=$('#b-pcaus').onclick=ausmachen;
+  setTimeout(()=>{if(L!=lauf)return;OS=null;if(hinten)MUSIK.normal(4);ausDemSchirm(()=>zimmer())},ruhig?0:hinten?1900:620)};$('#b-aus').onclick=$('#b-pcaus').onclick=ausmachen;
  $('#b-los').onclick=$('#b-los2').onclick=()=>{start(false);const j=postfach().findIndex(m=>m.pflicht);if(!S.gelesen.includes(S.n+'-'+j)){auf('mail');osHinweis('Hinweis','Eine Mail von der Arbeit ist noch ungelesen.');return}const L=lauf;MUSIK.tuer();wechsel('iris',()=>{if(L!=lauf)return;OS=null;nacht()},{x:50,y:52})};
  const ungelesen=postfach().filter((m,i)=>!S.gelesen.includes(S.n+'-'+i)).length,fertig=()=>{if(!schirm.isConnected)return;schirm.classList.remove('startet');schirm.classList.add('da');osZahl();const wu=S.wunsch&&angebot().find(x=>x.k==S.wunsch&&!x.da&&!x.zu&&S.geld>=x.preis&&S.n>=x.ab);if(wu&&!ungelesen)setTimeout(()=>schirm.isConnected&&OS&&!OS.offen.length&&osMeldung('shop','Genug gespart!',wu.name+' für '+wu.preis+' €',()=>auf('shop')),700);if(ungelesen)setTimeout(()=>{if(schirm.isConnected&&OS&&!OS.offen.length)osMeldung('mail',ungelesen==1?'Eine neue Nachricht':ungelesen+' neue Nachrichten',postfach().find((m,i)=>!S.gelesen.includes(S.n+'-'+i))?.v,()=>auf('mail'))},ruhig?0:700)};
  osLeben(schirm,spuk);
@@ -599,7 +590,7 @@ function aufraeumen(){const muss=N.kiste.filter(s=>s.id==S.z?.sid||S.sucher&&s.d
 function buehne(){haupt.className='zwei';wo('Nacht '+S.n);
  haupt.innerHTML=`<div id="buehne"><div id="welt"><div class="bg">${bild('buero')}</div><button class="teil" id="fenster" aria-label="Fenster" tabindex="-1"><div class="draussen">${himmel(S.n)}</div>${S.n>=7?ABDRUCK(S.n):''}<span class="gast"></span>${S.n>=6?`<span class="laden l">${LADENBLATT()}</span><span class="laden r">${LADENBLATT()}</span>`:''}</button><div class="teil" id="uhr">${UHR(132,11)}</div>${S.perks.includes('disko')?`<div class="teil" id="disko" aria-hidden="true"><i class="kette"></i><i class="kugel"></i></div><div class="diskolicht" aria-hidden="true">${'<i></i>'.repeat(14)}</div>`:''}${aushaenge()}${S.n>=8?SPURENBILD():''}${S.bildan?`<button class="teil" id="wandbild" aria-label="Bild an der Wand">${WANDBILD(bildstufe())}</button>`:''}<div id="regalloch"></div>
  <div class="teil b0" id="begleiter" aria-hidden="true">${S.n>=14?bild('fenstergestalt'):''}</div><div class="teil" id="kunde"><i></i></div><div class="teil" id="tresen">${bild('tresen')}</div><div class="teil echt" id="haende"><i></i></div><button class="teil" id="truhe" aria-label="Truhe mit Fundsachen">${bild('truhe_zu')}</button>${S.katze?'<button class="teil ruhig" id="katze" aria-label="Krümel, die Katze"></button>':''}${S.perks.includes('thermo')?`<div class="teil" id="thermo" role="img" aria-label="Thermometer">${THERMOBILD}<b>19°</b></div>`:''}<div class="teil" id="lampe"></div><div class="schein"></div><div class="staub">${'<i></i>'.repeat(7)}</div></div><div id="holz"></div><div id="nah" hidden></div><div id="nacht" hidden></div>
- <div id="blase" hidden></div><div id="farbe" style="background:${tint()}"></div><div id="dunkel"></div></div><div id="panel"></div>`;
+ <div id="blase" hidden></div><div id="farbe" style="background:${tint()}"></div>${dusterEbene(S.n,'buero')}<div id="dunkel"></div></div><div id="panel"></div>`;
  fleckZeigen();fensterZeigen();lampeZeigen();if(S.katze){katze('schlaeft');$('#katze').onclick=katzeKlick}$('#fenster').onclick=fensterKlick;document.querySelectorAll('[data-aushang]').forEach(b=>b.onclick=()=>aushangZeigen(b.dataset.aushang));MUSIK.regen({regen:.05,gewitter:.08}[WETTER[S.n]]||0);$('#truhe').classList.toggle('blutig',S.n>=9);regalZeigen();if($('#wandbild'))$('#wandbild').onclick=wandbildZeigen;$('#uhr').onclick=()=>{if(N?.uhrrueck){N.uhrrueck=false;bemerkt(zieh(ANOTEXT.uhr))}};$('#lampe').onclick=()=>{if($('#lampe').classList.contains('kopf')){$('#lampe').classList.remove('kopf');bemerkt(ANOTEXT.lampe[0])}};$('#truhe').onclick=()=>{if(K&&K.phase=='verhoer'&&!K.fertig)truheAuf()};
  const b=$('#buehne'),li=e=>{const r=b.getBoundingClientRect();b.style.setProperty('--x',(e.clientX-r.left)/r.width*100+'%');b.style.setProperty('--y',(e.clientY-r.top)/r.height*100+'%');if(N?.fratze&&imLicht())fratzeWeg()};b.addEventListener('pointermove',li);b.addEventListener('pointerdown',li);
 }
@@ -620,6 +611,7 @@ function anomalieSchritt(ende){const a=N.anom?.find(a=>!a.an&&N.i>=a.bei&&(a.k==
  if(a.k=='bild')S.bildan=S.n+1;
  if(a.k=='kopfzeile')spaeter(2200,()=>{wo(wuerfel([...KOPFZEILE(S.n),...(S.n>10?[`Bei Ihnen ist es ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr`]:[])]));spaeter(2600,()=>wo('Nacht '+S.n))});
  if(a.k=='plakat')spaeter(1600,()=>{const p=$('.aushang'),b=p?.querySelector('.kopfbild');if(!b)return;const alt=b.innerHTML,kl=p.className;p.className=kl.replace(/st\d/,'st4 zimmerbild');b.innerHTML=bild('zimmer');spaeter(4200,()=>{b.innerHTML=alt;p.className=kl})});
+ if(a.k=='augen')spaeter(1500,R.augenZeigen);
  if(a.k=='lampe')spaeter(2000,()=>$('#lampe')?.classList.add('kopf'));
  if(a.k=='knopf')spaeter(2600,()=>{if(!K||K.fertig)return;const[id,t]=wuerfel(Object.entries(KNOPFTEXT)),s=$('#'+id+' span');if(!s)return;s.textContent=t;spaeter(850,()=>{if(K&&!K.fertig&&K.phase=='verhoer')panel()})})}
 // Jemand geht hinaus. Sein Schatten bleibt noch einen Moment stehen.
@@ -687,7 +679,7 @@ const ruhe=()=>{if(N){N.mund=false;N.spricht=false}figur()};
 const gradFuer=f=>f.monster||f.geist||f.echo?chance(.86)?10+Math.floor(Math.random()*5):18:f.begleiter?16:chance(.07)?15:19+Math.floor(Math.random()*3);
 function klima(g=19,still=false){const t=$('#thermo b');if(t){const frost=WETTER[S.n]=='schnee'?1:0;t.textContent=g-frost+'°';$('#thermo').style.setProperty('--grad',Math.max(.08,Math.min(1,(g-frost-4)/22)));$('#thermo').setAttribute('aria-label','Thermometer: '+(g-frost)+' Grad');$('#thermo').classList.toggle('kalt',g<16)}$('#disko')?.classList.toggle('steht',still)}
 async function rein(fig){const L0=lauf;await personLaden(fig);if(L0!=lauf||!N)return;if(!N.stumm)MUSIK.glocke();if(S.katze&&$('#katze')?.classList.contains('schlaeft'))katze('ruhig');N.fig=fig;N.miene='';N.koerper='';N.lehnt=0;N.gelehnt=false;N.geht=true;const k=$('#kunde');k.className='teil geht';figur();await warte(80);k.classList.add('da');if(K&&fig==K.wer)klima(K.grad,K.grad<16&&chance(.6));await warte(ruhig?50:1300);k.classList.remove('geht');N.geht=false;ruhe()}
-async function raus(){const k=$('#kunde');const p_=$('#panel');if(p_&&!p_.querySelector('p')){p_.className='';p_.innerHTML=''}abbruch++;stimmeAus();$('#blase').hidden=true;N.geht=true;N.koerper='';if($('#begleiter'))$('#begleiter').className='teil b0';k.className='teil geht raus';klima();figur();await warte(ruhig?50:1300);N.geht=false}
+async function raus(){R.tuerZu(true);const k=$('#kunde');const p_=$('#panel');if(p_&&!p_.querySelector('p')){p_.className='';p_.innerHTML=''}abbruch++;stimmeAus();$('#blase').hidden=true;N.geht=true;N.koerper='';if($('#begleiter'))$('#begleiter').className='teil b0';k.className='teil geht raus';klima();figur();await warte(ruhig?50:1300);N.geht=false}
 async function schwarz(t,ms=1300){const d=$('#dunkel');d.innerHTML=t?`<span class="traumtext">${t}</span>`:'';d.classList.add('an');await warte(ms+500);d.classList.remove('an');await warte(300)}
 // Wie oft sich ein Nachgemachter verrät: mal bei diesem Satz, mal bei jenem, spätestens beim vierten. Je länger er den Körper schon trägt, desto öfter.
 function haspler(){const v=K.verfall||0;if((K.ruhigeSaetze=(K.ruhigeSaetze||0)+1)<4&&!chance(.2+.09*v))return 0;K.ruhigeSaetze=0;return 1+ +chance(.12*v)}
@@ -731,8 +723,8 @@ function verteilen(leute,pool,n){const d=[];for(let i=0;i<n;i++)for(let j=i;j<le
 const haelt=w=>!S.erloest.includes(w)&&(S.verfall[w]||0)<4;
 function traegtAb(f){f.verfall=S.verfall[f.wer]||0;S.verfall[f.wer]=f.verfall+1;S.maske[f.wer]=S.n;if(f.verfall>1)f.beleg.unshift(['gesicht',f.verfall>2?'Durch die Wange konnte man die Zähne sehen. So kommt niemand mehr allein durch eine Tür.':'Die Haut war grau und an den Wangen eingefallen. Das war beim letzten Besuch noch nicht so.'])}
 async function zerfaellt(f){await sag('Sie',`Draußen vor der Tür gibt etwas nach. Es klingt nicht nach Holz. ${namn(f.wer)[0].toUpperCase()+namn(f.wer).slice(1)} kommt wohl nicht noch einmal wieder.`,170);spur('zerfallen_'+f.wer,`${PERSONEN[f.wer].name}: Der Körper hat nicht mehr gehalten. Was darin war, braucht jetzt einen neuen.`)}
-function totengaeste(tausche,schlicht){if(S.n<6||!S.tote.length)return;const frei_=S.tote.filter(w=>haelt(w)&&!N.cases.some(f=>f.wer==w)&&w!=N.sucht),pl=GASTPLAN[S.n]?.m;
- const wieviele=pl!=null?Math.floor(pl)+ +chance(pl%1):S.n==6?+chance(.6):S.n==7?+(!S.kartei[S.tote[0]]?.doppel||chance(.5)):S.n==10&&S.tote.length>2&&chance(.5)?2:1,l=frei_.sort((a,b)=>(S.maske[a]||0)-(S.maske[b]||0)||S.tote.indexOf(a)-S.tote.indexOf(b));
+function totengaeste(tausche,schlicht){if(S.n<6||!gesichter().length)return;const frei_=gesichter().filter(w=>haelt(w)&&!N.cases.some(f=>f.wer==w)&&w!=N.sucht),pl=GASTPLAN[S.n]?.m;
+ const wieviele=pl!=null?Math.floor(pl)+ +chance(pl%1):S.n==6?+chance(.6):S.n==7?+(!S.kartei[gesichter()[0]]?.doppel||chance(.5)):S.n==10&&gesichter().length>2&&chance(.5)?2:1,l=frei_.sort((a,b)=>(S.maske[a]||0)-(S.maske[b]||0)||gesichter().indexOf(a)-gesichter().indexOf(b));
  const bekannt_=l.filter(w=>S.verfall[w]&&S.maske[w]<S.n-1).sort((a,b)=>S.verfall[b]-S.verfall[a])[0];if(bekannt_&&chance(.5))l.unshift(...l.splice(l.indexOf(bekannt_),1));l.splice(wieviele);
  for(const w of l){const ehrliche=N.cases.filter(f=>!f.luegt&&!f.wieder&&!f.spaet&&!f.klein).length;let k=schlicht(ehrliche<2);if(k<0)k=schlicht();
   const d=[N.cases[k]?.ding,...mische([...S.alt,...S.stapel]),'schirm'].find(d=>d&&!DINGE[d].pers&&!DINGE[d].makaber&&darf(w,d)&&!N.cases.some((c,i)=>i!=k&&c.ding==d));if(!d)continue;
@@ -748,16 +740,16 @@ function geisterGaeste(){const P=GASTPLAN[S.n];if(!P)return;
   Object.assign(f,{geist:true,frisch:null,lug:{},ohne:undefined});f.A.ort=zieh(GEISTORT);f.A.zeit=satz(zieh(GEISTZEIT),{s:f.std});f.A.plausch=zieh(GEISTPLAUSCH);if(w=='rosalba')f.pl='Wird die Nacht ruhig?';
   f.grund=[`${Er(w)} wusste die Uhrzeit auf die Minute, aber weder Ort noch Tag. Bei denen, die sich ein Gesicht nur leihen, ist es genau umgekehrt.`];N.cases.splice(k,1,f)}
  // Der Nachsprecher braucht jemanden vor sich, der wirklich etwas gesagt hat.
- if(P.e){const w=mische(S.tote.filter(w=>haelt(w)&&!N.cases.some(f=>f.wer==w)))[0],k=N.cases.findIndex((f,i)=>i>0&&!f.wieder&&!f.zwilling&&!f.monster&&!f.geist&&!f.klein&&!N.cases[i-1].klein&&!N.cases[i-1].geist&&!N.cases[i-1].monster);
+ if(P.e){const w=mische(gesichter().filter(w=>haelt(w)&&!N.cases.some(f=>f.wer==w)))[0],k=N.cases.findIndex((f,i)=>i>0&&!f.wieder&&!f.zwilling&&!f.monster&&!f.geist&&!f.klein&&!N.cases[i-1].klein&&!N.cases[i-1].geist&&!N.cases[i-1].monster);
   if(w&&k>0){const d=freiesStueck(w,k,N.cases[k-1].wer);if(d){const f=fall(w,d,true,8);Object.assign(f,{echo:true,ohne:undefined,trug:false});traegtAb(f);N.cases.splice(k,1,f)}}}
  if(P.b){const l=N.cases.filter(f=>!f.monster&&!f.geist&&!f.echo&&!f.klein&&!f.wieder&&!f.zwilling&&!f.luegt&&f.wer!='metzger'&&f.wer!='anselm');if(l.length)wuerfel(l).begleiter=true}}
 function begleiterZeigen(){const n=K?.begleiter?Math.max(1,Math.min(5,1+K.gestellt.filter(k=>k!='hand').length-S.perks.includes('schild'))):0,b=$('#begleiter');if(b)b.className='teil b'+n}
 function begleiterSchritt(){const n=K.gestellt.filter(k=>k!='hand').length;begleiterZeigen();const mehr=+S.perks.includes('schild');if(n>=5+mehr){K.geholt=true;MUSIK.grusel(1,.5);setTimeout(()=>K?.ok&&!K.fertig&&K.ok(),ruhig?50:900);return}const t=BEGLEITER[Math.max(n>1?2:0,n-mehr)];if(t){hinweis(satz(t,seins(K.wer)));MUSIK.grusel([0,.2,.4,.7,.95][Math.min(4,n)],1.5);if(S.katze)katze('buckel')}}
 async function nacht(){
- const L=++lauf;N={bericht:[],seltsam:false,bonus:0,war:[],i:0,spiegel:S.perks.includes('spiegel'),brandt:!!S.taeter};uhrZeit=22*60;MUSIK.pegel(.3);MUSIK.ruhe(musikGrund(),5);buehne();$('#panel').innerHTML='<p>Schichtbeginn.</p>';
+ const L=++lauf;N={bericht:[],seltsam:false,bonus:0,war:[],i:0,spiegel:S.perks.includes('spiegel'),brandt:!!S.taeter};uhrZeit=22*60;MUSIK.pegel(laut_());MUSIK.ruhe(musikGrund(),5);DUNKELTON.stufe(DUSTER(S.n));buehne();$('#panel').innerHTML='<p>Schichtbeginn.</p>';
  await nachtkarte(S.n,WETTER[S.n],himmel(S.n),Promise.all([vorladen(RAUMBILDER()),S.n==1?personLaden('chefin'):0]));if(L!=lauf)return;
  if(S.n>4&&!S.tote.length){verschwinden();if(S.tote[0])S.totseit[S.tote[0]]=5}
- const letzte=S.n==NAECHTE,z=S.z,su=S.sucher;S.z=null;S.sucher=null;
+ const letzte=S.n==20||S.n>21,z=S.z,su=S.sucher;S.z=null;S.sucher=null;
  let lauscher=z&&z.belauscht&&S.n>=3&&!DINGE[z.ding].pers,neuN=(S.n>=15?5:S.n>=5?4:3)-(z?1:0)-(lauscher?1:0)-(su?1:0);
  // Wer lange nicht da war, ist zuerst dran. In der ersten Nacht nur die drei Alteingesessenen.
  const fremde=mische(STAMM.filter(w=>AB[w]&&!S.kartei[w]&&AB[w]<=S.n)).sort((a,b)=>AB[a]-AB[b]).slice(0,S.n<6?1:2); // nie zu viele neue Gesichter auf einmal
@@ -785,18 +777,20 @@ async function nacht(){
  if(S.n>=2&&chance(.4)){const e=N.cases.filter(f=>!f.luegt&&!f.geist&&!f.begleiter&&!f.wieder&&!f.belauscht&&!f.klein&&!f.spaet&&!f.zwilling&&f.wer!='metzger'&&!traegt(f.wer,f.ding));if(e.length&&!N.cases.some(f=>f.klein)){const f=wuerfel(e);f.fehlt=true;f.frisch=null}}
  const wut=S.aerger[0];if(wut&&N.cases.length>1){const i=N.cases.findIndex(f=>f.wer==wut.wer&&!f.wieder&&!f.zurueck&&!f.spaet&&!f.zwilling&&!f.geist&&!f.echo&&f.wer!='metzger');if(i>=0){const[f]=N.cases.splice(i,1);if(dinge.includes(f.ding))dinge.splice(dinge.indexOf(f.ding),1)}}
  {const da=new Set();N.cases=N.cases.filter(f=>!da.has(f.wer)&&da.add(f.wer))}
- kisteFuellen();N.cases=N.cases.filter(f=>!f.klein||kleinFinden(f));N.vogtfalsch=chance(.5);N.unsichtbar=chance(.5)?'g':'m';ereignissePlanen();anomalienPlanen();stand();
+ kisteFuellen();N.cases=N.cases.filter(f=>!f.klein||kleinFinden(f));R.spaetPlanen();N.unsichtbar=chance(.5)?'g':'m';ereignissePlanen();anomalienPlanen();N.zugplan=N.cases.length>1&&chance(S.n==5?.8:.5)?1+Math.floor(Math.random()*(N.cases.length-1)):-1;stand();
  N.kamera=S.perks.includes('kamera')?1+S.perks.includes('nachtpaket'):0;N.kaffee=S.perks.includes('kaffee');if(S.espresso){S.espresso=0;N.bonus++}
  if(S.wach){S.wach=0;N.bonus++;N.hinweis=PROTOKOLL.wach}
+ R.helfer();
  if(S.n==1)await intro();if(S.n==15)await traum();if(S.n==18)await schleife();if(L!=lauf)return;
  if(wut){S.aerger.shift();if(await besuch(wut)){ende('raus');return}if(L!=lauf)return}
  if(S.n==3)await sag('Sie','Ruhig heute.',170);
- if(S.n>=6&&S.offen.length){if(await besitzerKommt(S.offen.shift())){if(L==lauf)await sterben('eingetauscht');return}if(L!=lauf)return}
+ if(S.n>=6&&S.n<22&&S.offen.length){if(await besitzerKommt(S.offen.shift())){if(L==lauf)await sterben('eingetauscht');return}if(L!=lauf)return}
  if(S.n>=4&&S.n<6&&S.offen.length&&S.lampe){S.offen.shift();S.lampe=false;lampeZeigen();MUSIK.ruhe(musikGrund(),5);await sag('Sie','Wo ist denn die Tischlampe hin? Die stand doch gestern noch hier.',170)}
  if(L!=lauf)return;
  for(let i=0;i<N.cases.length;i++){
   if(L!=lauf)return;
   N.i=i;stand();if(!N.gast){N.laden=false;fensterZeigen()}
+  if(i==Math.min(1,N.cases.length-1)){await R.jagdHinweis();if(L!=lauf)return}
   if(N.ereignis[i]){if(await ereignis(N.ereignis[i])===true){if(L==lauf)await sterben('ersatzteil');return}if(L!=lauf)return}
   if(S.n==9&&i==2){if(await unsichtbar())return;if(L!=lauf)return}
   if(S.n==17&&i==2){if(await zweiGleiche())return;if(L!=lauf)return}
@@ -810,12 +804,11 @@ async function nacht(){
  N.i=N.cases.length;stand();let halb=false;if(S.n==10){const e=await finale();if(L!=lauf)return;if(e=='schluessel')return sterben(e);await raus();
   // Zu viele durchgelassen: Das ist das Ende. Beim nächsten Versuch hat man eine Chance, sonst käme man nie weiter.
   if(e=='verlaengert'){await schwarz('',1500);if(L!=lauf)return;const a=laden();if(a){a.durch=Math.min(a.durch,2);try{localStorage.setItem(KEY,JSON.stringify(a))}catch{}}return ende(e)}halb=true}
- if(letzte){const e=await vogtKommt();if(L!=lauf||!e)return;if(e=='vogt')return sterben('vogt');await schwarz('',1500);if(L==lauf)ende('zwanzig');return}
+ if(S.n>=20){if(await R.spaetEnde()=='tot'||L!=lauf)return}
  if(S.n>=6||N.folgt)S.fensterauf=S.perks.includes('riegel')?0:+(N.folgt||N.gast>=2||S.n==7||S.durch>0&&chance(.45)||!!S.gierig||!!S.besuch);S.gierig=S.besuch=0;
- if(!halb)await protokoll();if(L!=lauf)return;if(S.fensterauf&&S.erloest.length>2){S.fensterauf=0;S.licht=1}
+ await R.jagdAnruf();if(L!=lauf)return;if(!halb&&S.n<22)await protokoll();if(L!=lauf)return;if(S.fensterauf&&S.erloest.length>2){S.fensterauf=0;S.licht=1}
  $('#panel').innerHTML='<p>Feierabend.</p>';await schwarz('Feierabend',1700);if(L!=lauf)return;
- aufraeumen();if(S.n==4)verschwinden();if(S.zweites){S.zweites=0;verschwinden(null,'saege')}if(N.opfer)verschwinden(N.opfer,N.opferding);if(S.n==7&&S.tote.length<2||S.n==9&&S.tote.length<3||S.n>10&&(S.n%2==0||S.tote.filter(haelt).length<3))verschwinden();if(S.n==12&&!S.kreuz)S.kreuz={n:3,an:false,post:13}; // auch wer alles richtig macht, kann nicht jeden retten
- 
+ aufraeumen();if(S.n==4)verschwinden();if(S.zweites){S.zweites=0;verschwinden(null,'saege')}if(N.opfer)verschwinden(N.opfer,N.opferding);R.jagdEnde();if(S.n==12&&!S.kreuz)S.kreuz={n:3,an:false,post:13}; // Wen es sonst noch trifft, steht in jagd.js: Er kündigt es an, und man hat einen Anruf.
  const dran=N.cases.filter(f=>!f.klein&&f.ding!='saege'&&!DINGE[f.ding].pers).map(f=>f.ding);S.alt.push(...dran.filter((d,i)=>!S.alt.includes(d)&&dran.indexOf(d)==i));S.stapel=S.stapel.filter(d=>!dran.includes(d));S.bericht=N.bericht;S.abzug=N.abzug||0;S.lohn=Math.max(0,N.bericht.filter(b=>b.gut).length*10-S.abzug);S.geld+=S.lohn;S.n++;S.phase='tag';if(S.n>8&&S.tote[0]&&S.geklaert[S.tote[0]]==null)S.geklaert[S.tote[0]]=8.5;for(const w of S.tote.slice(1))if(S.geklaert[w]==null&&S.n>(S.totseit[w]||7)+2)S.geklaert[w]=S.n-.5;
  // Sobald der erste Tote gefunden ist, begreift Kommissarin Brandt, womit sie es zu tun hat.
  if(!S.taeter&&S.tote.some(gefunden)){S.taeter=S.n;S.post.push({n:S.n,...polizei('richtig')})}sichern();const li=S.licht;S.licht=0;wechsel('rollade',()=>{if(L==lauf)zimmer(halb?HALBZEIT:li?LICHTSCHUTZ:S.n>6&&S.perks.includes('riegel')&&chance(.4)?'Der neue Riegel am Fenster hat gehalten. Er ist ganz verbogen.':undefined)},{klasse:S.n>8&&S.wissen?'schatten':'',halt:S.n>8&&S.wissen?650:120,ton:()=>MUSIK.rollo(),tonAuf:()=>MUSIK.rollo()});
@@ -886,7 +879,7 @@ async function kunde(f,nr){
  const erwischt=f.monster&&!gab&&!K.totsage&&!K.nicht&&f.gestellt.includes('zeit'),zorn=f.monster&&!gab&&!K.totsage&&!erwischt;
  // Über das Fundstück findet er den, dem es gehört.
  const opfer=f.monster&&gab&&f.wer!='metzger'&&!N.opfer?opferWahl(STAMM.filter(w=>gefaehrdet(w)&&darf(w,f.ding)&&(!PERS[f.ding]||PERS[f.ding]==w))):null;if(opfer){N.opfer=opfer;N.opferding=f.ding}
- N.bericht.push({geist:f.geist,echo:f.echo,p:f.wer,tot:!lebt(f.wer),wer:P.name,was:d.name,den:w.den,fehlt:f.fehlt,luegt:f.luegt,monster:f.monster,gut,falsch,zusatz,klein:f.klein,zurueck:f.zurueck,dose,opfer,groll:zorn,grund:begruende(f)});
+ N.bericht.push({geist:f.geist,echo:f.echo,p:f.wer,tot:!lebt(f.wer),fort:S.verreist.includes(f.wer),wer:P.name,was:d.name,den:w.den,fehlt:f.fehlt,luegt:f.luegt,monster:f.monster,gut,falsch,zusatz,klein:f.klein,zurueck:f.zurueck,dose,opfer,groll:zorn,grund:begruende(f)});
  if(!gut){S.fehler++;if(f.luegt){if(f.monster){S.durch++;S.offen.push({ding:f.ding})}}else if(!f.wieder&&!f.fehlt&&!f.klein&&!f.geist&&f.wer!='metzger'&&!S.z){const h={};f.gestellt.forEach(k=>{if(['look','spezial','makel','m0','ort','zeit'].includes(k))h[k]=f.A[k]});S.z={wer:f.wer,ding:f.ding,sid:f.stueck?.id,ort:f.ort,tag:f.tag,std:f.std,farbe:f.farbe,frisch:f.frisch,inh:f.inh,belauscht:!!f.belauscht,gehoert:h}}}
  if(f.geist)return geistEnde(f,P,gab,falsch);
  if(f.echo)return echoEnde(f,P,gab);
@@ -941,7 +934,7 @@ async function geholt(f,P){const L=lauf,W=seins(f.wer);abbruch++;stimmeAus();$('
 // Alles wird still und dunkel. Dann nicht mehr.
 async function schreck(w){abbruch++;stimmeAus();$('#blase').hidden=true;$('#panel').innerHTML='<p>…</p>';const d=$('#dunkel'),k=$('#kunde');d.textContent='';d.style.opacity=.94;MUSIK.pegel(0);await warte(ruhig?500:1500+Math.random()*900);
  const e=document.createElement('div');e.id='schreck';e.setAttribute('aria-hidden','true');e.innerHTML=`<i>${bild(w+'_seltsam')}</i>`;document.body.append(e);MUSIK.schreck();await warte(ruhig?500:780);e.remove();d.style.opacity=1;
- k.className='teil';N.fig=null;$('#haende')?.classList.remove('an');N.koerper='';k.querySelector('i').innerHTML='';k.querySelector('i').dataset.w='';await warte(1100);d.style.opacity='';MUSIK.pegel(.3);await warte(500)}
+ k.className='teil';N.fig=null;$('#haende')?.classList.remove('an');N.koerper='';k.querySelector('i').innerHTML='';k.querySelector('i').dataset.w='';await warte(1100);d.style.opacity='';MUSIK.pegel(laut_());await warte(500)}
 /* Blick in die Truhe und auf das einzelne Stück, alles in der Szene */
 const truheAuf=()=>{piep(200,.2);K.sicht='truhe';K.fragenauf=false;$('#buch')?.remove();sicht()},truheZu=()=>{piep(160,.2);K.sicht='raum';K.halt=null;K.fragenauf=false;sicht()};
 const regalPlatz=()=>{const b=new Set(N.kiste.map(s=>s.platz));return PLAETZE[[7,6,5,4,3,2,1,0].find(i=>!b.has(i))??7]};
@@ -1003,19 +996,19 @@ function tipp(){
 function fragen(){const duz=duzt(K.wer),F=formen(K.ding),d=DINGE[K.ding],h=K.halt&&K.halt.ding==K.ding?K.halt:null,l=[['look',`Wie sieht ${F.er} aus?`]];if(!d.klein)l.push(['makel','Gibt es irgendwelche Makel?']);
  if((K.gesehen||BEHAELTER[K.ding])&&!d.klein)l.push(['spezial',duz&&K.ding=='buch'?'Was benutzt du als Lesezeichen?':INHALTFRAGE[K.ding]]);l.push(['ort',`Wo ${duz?'hast du':'haben Sie'} ${F.ihn} verloren?`],['zeit','Wann war das?']);if(S.n>=3)l.push(['plausch',K.pl]);if(K.fo)l.push(['ohne',K.fo]);if(seherin()&&K.gestellt.includes('plausch'))l.push(...SEHERIN.fragen);
  if(K.wieder)l.push(['beweis',duz?'Hast du einen Beweis?':'Haben Sie einen Beweis?']);if(h)h.mark.forEach(i=>l.push([(h.doppel?'v':'m')+i,`${h.makel[i].obs} Woher kommt das?`]));
- if(N.kamera&&!K.gefilmt)l.push(['x_kam','Kamera ansehen']);if(N.kaffee)l.push(['x_kaffee','Kaffee anbieten']);if(N.spiegel)l.push(['x_spiegel','In den Spiegel schauen']);if(N.brandt)l.push(['x_brandt','Kommissarin Brandt anrufen']);
+ if(N.kamera&&!K.gefilmt)l.push(['x_kam','Kamera ansehen']);if(N.kaffee)l.push(['x_kaffee','Kaffee anbieten']);if(N.spiegel)l.push(['x_spiegel','In den Spiegel schauen']);if(N.brandt)l.push(['x_brandt','Kommissarin Brandt anrufen']);if(N.vogtfrage)l.push(['x_vogt','Vogt fragen']);
  // Jede Frage behält ihren Platz. Neue kommen hinten dran, gestellte werden nur abgehakt.
  K.plaetze??=[];for(const x of l)if(!K.plaetze.some(y=>y[0]==x[0]))K.plaetze.push(x);return K.plaetze}
 function beweisfoto(){const d=DINGE[K.ding],m=d.makel[0];$('#beweis')?.remove();haupt.insertAdjacentHTML('beforeend',`<div id="beweis" role="button" tabindex="0" aria-label="Foto schließen"><div><i>${bild(K.wer+'_froh')}</i><b>${dingBild(K.ding,K.farbe)}<span>${makelSvg({makel:[m],mark:[]})}</span></b></div></div>`);$('#beweis').onclick=()=>$('#beweis').remove()}
 // Madame Rosalba konnte zu Lebzeiten nur raten. Ihr Geist sieht wirklich, was kommt. Die Fragen danach kosten nichts.
 const seherin=()=>!!K?.geist&&K.wer=='rosalba',frei_=k=>/^w\d/.test(k);
 function sehen(k){const l=N.cases.slice(N.i+1).filter(f=>!f.klein),nm=a=>a.map(f=>namn(f.wer)),und=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' und '+a.at(-1),X=SEHERIN;
- const fest=S.n==9&&N.i<=1&&N.cases.length>2?X.unsichtbar:S.n==17&&N.i<=1&&N.cases.length>2?X.zwei:S.n==10?X.spiegel:S.n==NAECHTE?X.vogt:'';
+ const fest=S.n==9&&N.i<=1&&N.cases.length>2?X.unsichtbar:S.n==17&&N.i<=1&&N.cases.length>2?X.zwei:S.n==10?X.spiegel:S.n==20&&R.vogtErsetzt()?X.vogt:'';
  const boese=nm(l.filter(f=>!f.geist&&(f.monster||f.echo))),geist=nm(l.filter(f=>f.geist)),luege=nm(l.filter(f=>f.luegt&&!f.monster&&!f.echo));
  if(k=='plausch')return boese.length||geist.length||fest?X.nein:X.ja;
  if(k=='w1')return[boese.length?satz(X.boese[+(boese.length>1)],{x:und(boese)}):'',geist.length?satz(X.geist,{x:und(geist)}):'',fest].filter(Boolean).join(' ')||X.keiner;
  if(k=='w2')return luege.length?satz(X.luege,{x:und(luege)}):X.ehrlich;
- if(k=='w3'){if(!S.prophezeit){const m=mische(STAMM.filter(w=>gefaehrdet(w)&&!offenes().includes(w)&&(S.kartei[w]?.besuche||!AB[w])));S.prophezeit=m[0]||''}return S.prophezeit?satz(X.naechster,{n:PERSONEN[S.prophezeit].name,ihm:ihm(S.prophezeit)}):X.niemand}
+ if(k=='w3'){if(S.jagd?.n==S.n&&lebt(S.jagd.w))return satz(X.naechster,{n:PERSONEN[S.jagd.w].name,ihm:ihm(S.jagd.w)});if(!S.prophezeit){const m=mische(STAMM.filter(w=>gefaehrdet(w)&&!offenes().includes(w)&&(S.kartei[w]?.besuche||!AB[w])));S.prophezeit=m[0]||''}return S.prophezeit?satz(X.naechster,{n:PERSONEN[S.prophezeit].name,ihm:ihm(S.prophezeit)}):X.niemand}
  return S.ziel>1?X.ich[0]:S.durch>2?X.ich[1]:satz(X.ich[2],{x:NAECHTE-S.n>1?`noch ${NAECHTE-S.n} Nächte`:NAECHTE-S.n?'noch eine Nacht':'heute zum letzten Mal'})}
 function antwort(k){if(seherin()&&(k=='plausch'||frei_(k)))return[sehen(k),0];const T=TEXTE[K.echo&&K.vor||K.wer];
  if(k=='beweis')return K.luegt?[zieh(T.ohne),1]:[zieh(T.beweis),0]; // [Text, gelogen]
@@ -1030,7 +1023,7 @@ const hoch=()=>innerHeight>=innerWidth;
 addEventListener('resize',()=>{if(K&&K.phase=='verhoer'&&!K.fertig&&$('#panel.verhoer'))panel()});
 function panel(){
  if(!K||K.phase!='verhoer'||K.fertig)return;const u=uebrig(),T=tipp(),h=K.halt,passt=h&&h.ding==K.ding,y=$('#panel .p-fragen')?.scrollTop||0,tot=TOTWORT(),nah=K.sicht!='raum',offen=hoch()&&!nah||!!K.fragenauf;K.frei??=performance.now()+350;
- const extra=k=>k[0]=='x'&&!{x_kam:N.kamera&&!K.gefilmt,x_kaffee:N.kaffee,x_spiegel:N.spiegel,x_brandt:N.brandt}[k],knopf=([k,q])=>K.gestellt.includes(k)?`<button class="ab" data-w="${k}" aria-label="Schon gefragt: ${q}">${q}</button>`:k[0]=='x'?`<button id="b-${k.slice(2)}" class="neu" ${extra(k)?'disabled':''}>${q}</button>`:`<button data-q="${k}" class="${/^(m\d|v|w\d)/.test(k)?'neu':''}" ${u<1&&!frei_(k)?'disabled':''}>${q}</button>`;
+ const extra=k=>k[0]=='x'&&!{x_kam:N.kamera&&!K.gefilmt,x_kaffee:N.kaffee,x_spiegel:N.spiegel,x_brandt:N.brandt,x_vogt:N.vogtfrage}[k],knopf=([k,q])=>K.gestellt.includes(k)?`<button class="ab" data-w="${k}" aria-label="Schon gefragt: ${q}">${q}</button>`:k[0]=='x'?`<button id="b-${k.slice(2)}" class="neu" ${extra(k)?'disabled':''}>${q}</button>`:`<button data-q="${k}" class="${/^(m\d|v|w\d)/.test(k)?'neu':''}" ${u<1&&!frei_(k)?'disabled':''}>${q}</button>`;
  const F=fragen(),neu=(K.gezeigt||0)<F.length&&!!K.gezeigt,taste=(id,bild_,text,kl='',an='')=>`<button id="${id}" class="taste ${kl}" ${an}><i>${knopfBild(bild_)}</i><span>${text}</span></button>`;
  $('#panel').className=`verhoer${offen?' offen':''}${nah?' beitruhe':''}`;
  $('#panel').innerHTML=`<div class="p-gesucht"><span>Gesucht:</span><strong>${DINGE[K.ding].name}</strong></div>
@@ -1039,7 +1032,7 @@ function panel(){
  <div class="p-dock">
   <div class="mittel">${taste('b-buch','block','Notizen','frei'+($('#buch')?' an':''))}${taste('b-fragen','fragen',`Fragen<small class="pips" aria-label="Noch ${u}">${Array.from({length:maxFragen()},(_,i)=>`<u class="${i<u?'':'weg'}"></u>`).join('')}</small>`,`${offen?'an':''} ${neu&&!offen?'neues':''}`)}${taste('b-truhe','truhe',nah?'Truhe zu':'Truhe',nah?'an':'')}</div>
   <div class="ende ${tot?'vier':''}">${taste('b-nicht','nicht','Haben wir nicht')}${taste('b-nein','nein','Ablehnen','nein')}${tot?taste('b-tot','tot',`„${duzt(K.wer)?'Du bist':'Sie sind'} tot.“`):''}${taste('b-ja','ja',`Aushändigen<small>${passt?(h.t?gross(nennen(h.t)):stueckName(h)):'Stück wählen'}</small>`,'ja',passt?'':'disabled')}</div></div>
- ${N.gast?`<button id="b-laden" class="alarm">Fenster zu!</button>`:''}`;
+ ${N.gast?`<button id="b-laden" class="alarm">Fenster zu!</button>`:''}${N.zug?`<button id="b-tuer" class="alarm tuerzu">Tür zu!</button>`:''}`;if($('#b-tuer'))$('#b-tuer').onclick=()=>{if(K.sicht!='raum'){K.sicht='raum';K.halt=null;sicht()}R.tuerZu();panel()};
  const m=$('#panel .p-fragen');m.scrollTop=y;
  // Kam gerade eine neue Frage dazu, soll man sie auch sehen.
  if((K.gezeigt||0)<F.length&&(offen||!K.gezeigt)){if(K.gezeigt)m.scrollTop=9999;K.gezeigt=F.length}
@@ -1053,13 +1046,13 @@ function panel(){
  $('#panel').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>frage(b.dataset.q));
  if($('#b-laden'))$('#b-laden').onclick=()=>{if(K.sicht!='raum'){K.sicht='raum';K.halt=null;sicht()}ladenZu();panel()};
  if($('#b-tot'))$('#b-tot').onclick=()=>{if(zuFrueh())return;K.gab=false;K.totsage=true;piep(110,.6,.08);K.ok()};
- if($('#b-spiegel'))$('#b-spiegel').onclick=spiegelblick;
+ if($('#b-spiegel'))$('#b-spiegel').onclick=spiegelblick;if($('#b-vogt'))$('#b-vogt').onclick=R.vogtFrage;
  if($('#b-brandt'))$('#b-brandt').onclick=()=>{N.brandt=false;[0,120,600,720].forEach(t=>setTimeout(()=>piep(440,.1,.04),t));const w=K.wer,a=satz(zieh(BRANDT[K.geist&&S.n>11?'geist':!K.monster&&!K.geist&&!K.echo?'echt':gefunden(w)?'tot':'weg']),seins(w));K.log.push(['Anruf bei Kommissarin Brandt',a]);hinweis(a)};
  if($('#b-kaffee'))$('#b-kaffee').onclick=()=>{N.kaffee=false;K.mehr=3;MUSIK.klick();const a=satz(zieh(KAFFEE[K.monster?'m':K.geist?'g':K.echo?'e':'mensch']),seins(K.wer));K.log.push(['Kaffee',a]);hinweis(a)};
  if($('#b-kam'))$('#b-kam').onclick=()=>{N.kamera--;K.gefilmt=true;const n=PERSONEN[K.wer].name,a=K.geist?'Auf dem Video geht die Tür auf und wieder zu. Zu sehen ist niemand.':K.band?`${n} ist am Fundort zu sehen. Das heißt nur: war dort.`:`${n} ist nicht zu sehen. War also nie dort.`;K.log.push(['Überwachungskamera',a]);hinweis(a)};
 }
 // Das Notizbuch zeigt die Kundenkartei am Tresen, die Person vor einem zuerst.
-const karte=w=>{const k=S.kartei[w],I=KARTEI[w];return`<div class="karte">${kopfbild(w)}<div><b>${PERSONEN[w].name}</b><small>${I.seit}</small><p>${I.text}</p><p><b>Merkmal:</b> ${I.eigen}</p><small>${k.besuche} ${k.besuche==1?'Besuch':'Besuche'}, zuletzt in Nacht ${k.zuletzt||1}</small>${k.luege?`<p class="warnung">Hat schon ${k.luege==1?'einmal':k.luege+'-mal'} geschwindelt.</p>`:''}${gefunden(w)?`<p class="warnung">Ist tot.</p>`:''}${k.doppel?`<p class="warnung">Achtung: ${k.doppel==1?'Einmal':k.doppel+'-mal'} stand hier schon jemand anderes mit diesem Gesicht.</p>`:''}</div></div>`};
+const karte=w=>{const k=S.kartei[w],I=KARTEI[w];return`<div class="karte">${kopfbild(w)}<div><b>${PERSONEN[w].name}</b><small>${I.seit}</small><p>${I.text}</p><p><b>Merkmal:</b> ${I.eigen}</p><small>${k.besuche} ${k.besuche==1?'Besuch':'Besuche'}, zuletzt in Nacht ${k.zuletzt||1}</small>${k.luege?`<p class="warnung">Hat schon ${k.luege==1?'einmal':k.luege+'-mal'} geschwindelt.</p>`:''}${gefunden(w)?`<p class="warnung">Ist tot.</p>`:''}${S.verreist.includes(w)?'<p class="warnung">Verreist. Wer jetzt so aussieht, hat das Gesicht nur gestohlen.</p>':''}${k.doppel?`<p class="warnung">Achtung: ${k.doppel==1?'Einmal':k.doppel+'-mal'} stand hier schon jemand anderes mit diesem Gesicht.</p>`:''}</div></div>`};
 let blatt='gesagt';
 function notizblock(){const alt=$('#buch .blatt'),y=alt?.scrollTop||0,gleich=alt?.dataset.b,kartei=S.perks.includes('notizbuch'),B=[['gesagt','Gesagt'],['regeln','Regeln'],...(kartei?[['kunden','Kunden']]:[])];if(!B.some(b=>b[0]==blatt))blatt='gesagt';if(!alt)piep(420,.15);$('#buch')?.remove();
  const da=[K.wer,...Object.keys(PERSONEN).filter(w=>w!=K.wer&&S.kartei[w])];
@@ -1074,7 +1067,12 @@ function frage(k){const q=fragen().find(x=>x[0]==k);if(!q||K.gestellt.includes(k
  if(k=='beweis'&&!K.luegt)beweisfoto();
  sprich(P.name,a,P.stimme,/^(ort|zeit)$/.test(k)&&chance(.6)?'denkt':/^m1|^v/.test(k)||(k=='m2'&&!K.luegt)?'zuckt':'');
  if(S.katze&&!K.belauscht&&K.gestellt.length==2&&!K.geist&&!K.begleiter&&(K.monster||K.echo?chance(.75):chance(.05)))setTimeout(()=>{if(K&&!K.fertig)faucht()},900);if(S.katze&&K.geist&&K.gestellt.length==2)setTimeout(()=>{if(K?.geist&&!K.fertig){MUSIK.schnurren();hinweis('Krümel schnurrt. Bei Fremden macht er das sonst nie.')}},900);
- anomalieSchritt();if(gastSchritt()){panel();return gefahr('fenster')}truheSchritt();if(K?.begleiter)begleiterSchritt();panel()}
+ anomalieSchritt();if(gastSchritt()){panel();return gefahr('fenster')}if(R.kaltSchritt()){panel();K.gestellt.length=Math.min(K.gestellt.length,99);return gefahr('kalt')}truheSchritt();R.zugSchritt();if(K?.begleiter)begleiterSchritt();panel()}
+
+/* ---------- Zugang für die Bausteine (heim.js, jagd.js, finale.js, keller2.js) ---------- */
+const R={$,haupt,ruhig,warte,wuerfel,chance,mische,zieh,satz,gross,bild,piep,grummel,sag,wahl,redet,fragt,sprich,kommt,rein,raus,figur,ruhe,hinweis,stand,sichern,spur,namn,er,Er,ihm,weibl,duzt,seins,kopfbild,STAMM,lebt,gesichter,haelt,gefaehrdet,verschwinden,offenes,personLaden,buehne,schwarz,ende,gefahr,sterben,flackern,lampeZeigen,fensterZeigen,grauen,verpuffen,weg_,aufloesen,brennen,katze,faucht,chefin,wer_,zimmer,klima,formen,musikGrund,laut_,wo,aushangNeu,kunde,wechsel,erw:EREIGNIS,anomalie:ANOMALIE,
+ get S(){return S},set S(x){S=x},get N(){return N},set N(x){N=x},get K(){return K},set K(x){K=x},get lauf(){return lauf},stopp(){abbruch++;stimmeAus()}};
+for(const t of TEILE)t(R);
 
 $('#b-menue').onclick=menue;
 titel();

@@ -23,16 +23,16 @@ body{background:var(--wand) radial-gradient(120% 90% at 50% 0,rgba(255,214,140,.
 .g3 :is(img,svg){bottom:-52%;animation:zittern .12s infinite alternate}
 @keyframes zittern{to{transform:translateX(1.5px)}}
 .laden{position:absolute;top:0;bottom:0;width:50.5%;z-index:4;transition:transform .28s cubic-bezier(.5,0,.8,.6)}
-.laden.l{left:0;transform:translateX(-86%)}.laden.r{right:0;transform:translateX(86%) scaleX(-1)}
+.laden.l{left:0;transform:translateX(-101%)}.laden.r{right:0;transform:translateX(101%) scaleX(-1)}
 #fenster.zu .laden.l{transform:none}#fenster.zu .laden.r{transform:scaleX(-1)}
 /* Katze, Licht, Staub */
-#katze{left:27.5%;bottom:15.4%;width:13%;aspect-ratio:1;z-index:7;background:none;border:0;box-shadow:none;padding:0;min-height:0}
+#katze{left:27.5%;bottom:17.7%;width:13%;aspect-ratio:1;z-index:7;background:none;border:0;box-shadow:none;padding:0;min-height:0}
 button#katze{cursor:pointer}
 #katze.buckel{width:15.5%;left:26.5%;animation:zittern .1s infinite alternate}
 #katze.gestreichelt{animation:huepf .18s 4 alternate}
 #katze.ruhig :is(img,svg),#katze.schlaeft :is(img,svg){animation:atmen 3.4s infinite alternate ease-in-out;transform-origin:50% 100%}
 @keyframes atmen{to{transform:scaleY(1.02)}}
-.schein{position:absolute;inset:0;z-index:8;pointer-events:none;background:radial-gradient(circle at 88% 70%,rgba(255,206,110,.42),rgba(255,190,90,.14) 16%,transparent 32%);mix-blend-mode:screen;transition:opacity .4s}
+.schein{position:absolute;inset:0;z-index:8;pointer-events:none;background:radial-gradient(circle at 88% 68%,rgba(255,206,110,.42),rgba(255,190,90,.14) 16%,transparent 32%);mix-blend-mode:screen;transition:opacity .4s}
 #welt.dunkel .schein{opacity:0}#lampe.aus{filter:brightness(.42) saturate(.6)}
 .staub{position:absolute;inset:0;z-index:5;pointer-events:none}
 .staub i{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffe9b8;opacity:0;left:calc(38% + var(--x,0%));top:60%;animation:schweben 14s infinite linear}
@@ -95,7 +95,7 @@ body.tot{--wand:#120b18!important}
 /* Truhe: bis zu acht Sachen, jede behält ihren Platz */
 #kiste button[data-s]{width:min(27cqw,43cqh)}
 #truhe.rumpelt{animation:rumpeln .16s infinite alternate}@keyframes rumpeln{0%{transform:rotate(-1.4deg)}100%{transform:rotate(1.4deg) translateY(-3%)}}
-#truhe.blutig::after{content:"";position:absolute;left:32%;bottom:-17%;width:5%;height:20%;background:#6e1822;border-radius:0 0 99px 99px;opacity:.85;box-shadow:9px -7px 0 -1px #6e1822}
+#truhe.blutig::after{content:"";position:absolute;left:29%;bottom:-24%;width:11%;aspect-ratio:1/2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 120'%3E%3Cpath d='M4 0H56Q52 8 50 22V52Q50 60 45 60T40 52V26Q39 16 34 16T28 28V96Q28 108 20 108T12 96V24Q10 8 4 0Z' fill='%236e1822'/%3E%3Cpath d='M16 30V90M44 18V46' stroke='%23a8323c' stroke-width='3' stroke-linecap='round' fill='none' opacity='.7'/%3E%3C/svg%3E") 50% 0/contain no-repeat;opacity:.9}
 .schreck{animation:schreck .4s}@keyframes schreck{0%{filter:invert(1) hue-rotate(180deg)}20%{filter:none;translate:-9px 5px}40%{translate:8px -6px}60%{filter:brightness(.2);translate:-5px 0}100%{filter:none;translate:0}}
 /* Aushang, Handabdrücke, Kratzer */
 .aushang{left:36.1%;top:44.5%;width:7.9%;aspect-ratio:5/6.4;z-index:3;background:#efe4c8;border:2px solid var(--ink);border-radius:2px;box-shadow:2px 3px 0 rgba(20,10,26,.35);padding:3px 0 0;min-height:0;display:grid;justify-items:center;align-content:start;rotate:-2.5deg;cursor:pointer;overflow:hidden}

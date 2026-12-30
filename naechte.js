@@ -1,5 +1,5 @@
 /* Nächte 6 bis 10: Mails, Plauderfragen, Ereignisse, Gefahren und Enden. Der Ablauf steckt in spiel.js, hier stehen die Texte. */
-const NAECHTE=20;
+const NAECHTE=25;
 Object.assign(MAILS,{
 6:[{v:'Heidi Heller',b:'Neue Woche, neue Fensterläden',t:'<p>Guten Morgen! Oder guten Abend, je nachdem.</p><p>Ich habe Fensterläden anbringen lassen. Wenn draußen jemand steht und <b>klopft</b>, machen Sie den Laden bitte einfach zu. Nicht winken, nicht aufmachen, nicht lange überlegen.</p><p>Außerdem kommen jetzt mehr Leute. Vier pro Nacht. Das schaffen Sie!</p><p>Heidi</p>'},
    {v:'Hausverwaltung',b:'Zugluft',t:'<p>Guten Tag,</p><p>in Ihrem Treppenhaus wurde Zugluft gemeldet. Bitte prüfen Sie, <b>bevor Sie schlafen gehen</b>, ob Ihr Fenster wirklich geschlossen ist.</p><p>Freundliche Grüße<br>Ihre Hausverwaltung</p>'}],

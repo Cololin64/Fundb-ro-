@@ -11,23 +11,35 @@ async function wechsel(art,tausch,x={}){if(RUHE_)return tausch();if(vorhangZu)re
  document.querySelectorAll('.vorhang').forEach(e=>e.remove());const[zu,auf,inhalt]=VORHANG[art],v=document.createElement('div');
  v.className=`vorhang ${art} ${x.klasse||''}`;v.style.setProperty('--x',(x.x??50)+'%');v.style.setProperty('--y',(x.y??50)+'%');v.innerHTML=inhalt;document.body.append(v);vorhangZu=v;x.ton?.();
  await kurz_(zu+(x.halt||0));vorhangZu=null;try{await tausch()}finally{v.classList.add('auf');x.tonAuf?.();setTimeout(()=>v.remove(),auf)}}
-// In den Bildschirm hinein: Im Zimmer geht der Monitor an, die Läden vom Logo fallen, und die Kamera fährt dabei hinein.
-// Das Logo liegt als eigenes Element darüber und wächst mit, dadurch bleibt es scharf und landet genau dort, wo es auf dem PC weitergeht.
 const BOOTBILD=text=>`<div class="logo">${['r','g','b','y'].map((k,i)=>`<i class="${k}" style="--i:${i}"></i>`).join('')}</div><b>Closed Dows</b><small>${text} …</small><div class="balken"><i></i></div>`;
 const GLAS={l:.748,t:.406,b:.077,h:.109}; // Mattscheibe im Zimmerbild
 // Weiche Kurve wie cubic-bezier in CSS. fahrt ruft f(0..1) in jedem Bild auf.
 const kurve=(a,b,c,d)=>t=>{let l=0,h=1,u=t;for(let i=0;i<18;i++){const x=3*(1-u)*(1-u)*u*a+3*(1-u)*u*u*c+u*u*u;if(x<t)l=u;else h=u;u=(l+h)/2}return 3*(1-u)*(1-u)*u*b+3*(1-u)*u*u*d+u*u*u};
-const fahrt=(ms,k,f)=>new Promise(ok=>{let t0=0;const schritt=t=>{t0||=t;const x=Math.min(1,(t-t0)/ms);f(k(x));x<1?requestAnimationFrame(schritt):ok()};requestAnimationFrame(schritt);setTimeout(()=>{f(1);ok()},ms+1200)});
-async function inDenSchirm(dann,x={}){const w=document.querySelector('.zuhause #welt');if(RUHE_||!w)return dann();if(w.classList.contains('hinein'))return;w.classList.add('hinein');document.querySelector('#panel')?.classList.add('weg');
- const R=w.getBoundingClientRect(),p=document.createElement('div');p.id='pc';p.style.visibility='hidden';p.innerHTML=`<div class="monitor"><div id="schirm">${x.erst?`<div id="boot" class="zwei_ steht">${BOOTBILD(x.text)}</div>`:''}</div><div class="kinn"></div></div>`;
- document.querySelector('#haupt').append(p);const T=p.querySelector('#schirm').getBoundingClientRect(),l=p.querySelector('.logo')?.getBoundingClientRect();p.remove();
- const gx=R.left+R.width*(GLAS.l+GLAS.b/2),gy=R.top+R.height*(GLAS.t+GLAS.h/2),gb=R.width*GLAS.b,gh=R.height*GLAS.h,s=Math.max(T.width/gb,T.height/gh)*1.02;
- const tx=T.left+T.width/2-gx,ty=T.top+T.height/2-gy;let x0=0,y0=0,s0=1;
- const m=document.createElement('div');m.className='matt '+(x.erst?'erst':'');m.innerHTML=x.erst?'':x.tapete?.()||'';w.append(m);x.ton?.roehre(true);
- let e=null;if(l){e=document.createElement('div');e.className='anlauf';e.innerHTML=BOOTBILD('').split('<b>')[0];e.style.left=l.left+'px';e.style.top=l.top+'px';s0=gh*.52/l.height;x0=gx-l.left-l.width/2;y0=gy-l.top-l.height/2;e.style.transform=`translate(${x0}px,${y0}px) scale(${s0})`;document.body.append(e);for(let i=0;i<4;i++)setTimeout(()=>e.isConnected&&x.ton?.klopf(.07),420+i*150)}
- await kurz_(x.erst?560:200);
- await fahrt(x.erst?940:780,kurve(.6,0,.25,1),q=>{if(!w.isConnected)return;w.style.transform=`translate(${tx*q}px,${ty*q}px) scale(${1+(s-1)*q})`;if(e)e.style.transform=`translate(${x0*(1-q)}px,${y0*(1-q)}px) scale(${s0+(1-s0)*q})`});dann();if(e){await kurz_(60);e.remove()}}
-const ausDemSchirm=()=>{const w=document.querySelector('.zuhause #welt');if(!w||RUHE_)return;w.classList.add('heraus');w.style.transform='scale(11)';fahrt(860,kurve(.12,.6,.25,1),q=>{w.style.transform=q<1?`scale(${11-10*q})`:''}).then(()=>w.classList.remove('heraus'))};
+const fahrt=(ms,k,f)=>new Promise(ok=>{let t0=0,aus=false;const ende=()=>{if(aus)return;aus=true;f(1);ok()},schritt=t=>{if(aus)return;t0||=t;const x=Math.min(1,(t-t0)/ms);if(x>=1)return ende();f(k(x));requestAnimationFrame(schritt)};requestAnimationFrame(schritt);setTimeout(ende,ms+1500)});
+/* Zwischen Zimmer und Bildschirm: Der echte PC sitzt von Anfang an klein im Glas des Zimmer-Monitors und wächst mit ihm zusammen.
+   Es gibt nur eine Größe s, aus der sich beides ergibt. Darum kann nichts auseinanderlaufen, und am Ende wird nichts ausgetauscht. */
+function kamera(b,w,M,wurzel){const R=w.getBoundingClientRect(),F=M.getBoundingClientRect(),T=M.querySelector('#schirm').getBoundingClientRect(),B=b.getBoundingClientRect();
+ const gx=R.left+R.width*(GLAS.l+GLAS.b/2),gy=R.top+R.height*(GLAS.t+GLAS.h/2),gb=R.width*GLAS.b*1.02,gh=R.height*GLAS.h*1.02,s0=gh/T.height,cx=T.left+T.width/2,cy=T.top+T.height/2;
+ const zx=(gx-cx*s0)/(1-s0),zy=(gy-cy*s0)/(1-s0),seite=Math.max(0,(T.width-gb/s0)/2); // z = der Punkt, der beim Fahren stehen bleibt
+ M.style.transformOrigin=b.style.transformOrigin='0 0';M.style.willChange=b.style.willChange='transform';
+ return q=>{const s=s0**(1-q),k=s/s0,e=1-q,rand=Math.min(1,Math.max(0,(q-.72)/.28));
+  M.style.transform=q<1?`translate(${(zx-F.left)*(1-s)}px,${(zy-F.top)*(1-s)}px) scale(${s})`:'';
+  // Erst nur die Mattscheibe zeigen, das Gehäuse kommt zum Schluss dazu
+  const o=1-rand;M.style.clipPath=q<1?`inset(${(T.top-F.top)*o}px ${(F.right-T.right+seite*e)*o}px ${(F.bottom-T.bottom)*o}px ${(T.left-F.left+seite*e)*o}px round ${26*o+24}px)`:'';
+  b.style.transform=`translate(${(zx-B.left)*(1-k)}px,${(zy-B.top)*(1-k)}px) scale(${k})`;b.style.opacity=1-rand}}
+const feststellen=(b,B,P)=>{Object.assign(b.style,{position:'absolute',margin:0,left:B.left-P.left+'px',top:B.top-P.top+'px',width:B.width+'px',height:B.height+'px',right:'auto',bottom:'auto',pointerEvents:'none',zIndex:0})};
+async function inDenSchirm(dann,x={}){const b=document.querySelector('#buehne.zuhause'),w=b?.querySelector('#welt');if(RUHE_||!w)return dann();if(w.classList.contains('hinein'))return;w.classList.add('hinein');document.querySelector('#panel')?.classList.add('weg');
+ const m=document.createElement('div');m.className='matt erst';w.append(m);x.ton?.roehre(true);await kurz_(430);if(!b.isConnected)return;
+ const B=b.getBoundingClientRect();dann();const pc=document.querySelector('#pc'),M=pc?.querySelector('.monitor');if(!M)return;
+ feststellen(b,B,pc.getBoundingClientRect());b.removeAttribute('id');pc.prepend(b);M.style.position='relative';M.style.zIndex=1;
+ const stell=kamera(b,w,M);stell(0);for(let i=0;i<4;i++)setTimeout(()=>b.isConnected&&x.erst&&x.ton?.klopf(.07),240+i*150);
+ await fahrt(1050,kurve(.55,0,.2,1),stell);b.remove();M.removeAttribute('style')}
+// Zurück ins Zimmer: derselbe Weg rückwärts. zeigen baut das Zimmer auf.
+async function ausDemSchirm(zeigen){const M=document.querySelector('#pc .monitor');if(RUHE_||!M)return zeigen();const F=M.getBoundingClientRect(),g=M.querySelector('#schirm');g.className='';g.replaceChildren();g.style.background='#07060d';zeigen();const b=document.querySelector('#buehne.zuhause'),w=b?.querySelector('#welt');if(!w)return;
+ const h=document.createElement('div');h.className='pcrest';Object.assign(M.style,{position:'absolute',left:F.left+'px',top:F.top+'px',width:F.width+'px',height:F.height+'px'});h.append(M);document.body.append(h);h.style.background='rgba(61,36,32,1)';const stell=kamera(b,w,M);
+ // Erst zwei Bilder lang ungezoomt hinter der Abdeckung malen lassen, sonst rechnet der Browser das Zimmer in zwölffacher Größe
+ for(let i=0;i<2;i++)await new Promise(r=>{requestAnimationFrame(r);setTimeout(r,300)});
+ await fahrt(820,kurve(.45,0,.2,1),q=>{stell(1-q);b.style.opacity=1;h.style.background=`rgba(61,36,32,${Math.max(0,1-q*4)})`;M.style.opacity=Math.min(1,(1-q)*6)});h.remove();for(const k of['transform','transformOrigin','willChange','opacity'])b.style[k]=''}
 // Titelkarte am Anfang jeder Schicht. bereit = Versprechen, dass alle Bilder geladen sind.
 const WETTERWORT={klar:'Sternklar',regen:'Es regnet',schnee:'Es schneit',nebel:'Nebel',gewitter:'Gewitter'};
 async function nachtkarte(n,wetter,himmel,bereit){const k=document.createElement('div');k.className='nachtkarte';
